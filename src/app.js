@@ -40,8 +40,8 @@ app.use((req, res, next) => {
 
 // ---- Routes ----
 app.use('/', require('./routes/index.routes'));
+app.use('/', require('./routes/auth.routes'));
 // Mount these as you build them (keep routes thin → controllers):
-// P1: app.use('/',       require('./routes/auth.routes'));
 // P1: app.use('/users',  require('./routes/user.routes'));
 // P1: app.use('/groups', require('./routes/group.routes'));
 // P1: app.use('/stats',  require('./routes/stats.routes'));

@@ -36,3 +36,12 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 
 /* req 32: multiple-columns — apply where it fits, e.g. an ingredients list:
    .ingredients { column-count: 2; column-gap: 2rem; } */
+
+/* ---- Auth forms ---- */
+.auth-card form { display: flex; flex-direction: column; gap: .8rem; max-width: 380px; margin-top: 1rem; }
+.auth-card label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; color: #555; }
+.auth-card input { padding: .55rem .7rem; border: 1px solid #d8c9c0; border-radius: 8px; font: inherit; }
+.auth-card input:focus { outline: 2px solid var(--brand); border-color: transparent; }
+.auth-card .btn { align-self: flex-start; border: none; cursor: pointer; }
+.muted { color: #aaa; font-weight: 400; }
+.form-error { color: #c0392b; font-weight: 600; margin: .25rem 0; }
