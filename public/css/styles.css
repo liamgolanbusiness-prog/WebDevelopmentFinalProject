@@ -1,0 +1,38 @@
+/* ForkFeed — hand-written styles (req 16: no ready templates).
+   Required CSS3 features are seeded here; extend per plan §6.4 / req 32. */
+
+/* req 32: @font-face */
+@font-face {
+  font-family: 'Forkly';
+  src: local('Segoe UI'), local('Helvetica Neue'), local('Arial');
+}
+
+:root {
+  --brand: #e8552b;
+  --brand-dark: #c0421e;
+  --ink: #2a2a2a;
+  --bg: #fff7f2;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+
+.site-header { padding: 1rem 1.5rem; background: var(--brand); color: #fff; }
+.site-header .brand { font-size: 1.4rem; font-weight: 700; text-shadow: 1px 1px 2px rgba(0,0,0,.3); } /* req 32: text-shadow */
+
+.site-nav { display: flex; gap: 1rem; align-items: center; padding: .75rem 1.5rem; background: #fff; border-bottom: 1px solid #eee; }
+.site-nav a, .site-nav button { color: var(--ink); text-decoration: none; background: none; border: none; cursor: pointer; font: inherit; transition: color .2s ease; } /* req 32: transition */
+.site-nav a:hover, .site-nav button:hover { color: var(--brand); }
+.nav-logout { margin-left: auto; }
+
+.container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+.hero { background: #fff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.06); } /* req 32: border-radius */
+
+.btn { display: inline-block; margin-top: 1rem; padding: .6rem 1.2rem; background: var(--brand); color: #fff; border-radius: 999px; text-decoration: none; transition: transform .15s ease, background .15s ease; }
+.btn:hover { transform: translateY(-2px); background: var(--brand-dark); }
+
+.site-aside { margin-top: 1.5rem; }
+.site-footer { text-align: center; padding: 1.5rem; color: #888; }
+
+/* req 32: multiple-columns — apply where it fits, e.g. an ingredients list:
+   .ingredients { column-count: 2; column-gap: 2rem; } */

@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>Welcome to ForkFeed 🍴</h1>
+    <p>The recipe social network. The scaffold is live — time to build the features from the plan in <code>docs/</code>.</p>
+    <% if (!currentUser) { %>
+      <a class="btn" href="/register">Get started</a>
+    <% } %>
+  </section>
+  <%- include('partials/aside') %>
+</main>
+<%- include('partials/footer') %>
