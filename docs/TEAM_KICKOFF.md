@@ -1,59 +1,88 @@
 # TEAM KICKOFF — start here · התחילו כאן
 
-**ForkFeed** · 2 people · **P1 = Liam** (Core/Auth/Users/Groups/Search/Stats/WebService) · **P2 = friend** (Posts/Feed/Maps/Facebook/CSS/Seed).
-Full detail: [`PROJECT_PLAN_EN.md`](PROJECT_PLAN_EN.md) / [`PROJECT_PLAN_HE.md`](PROJECT_PLAN_HE.md).
+**ForkFeed** · 2 people · **P1 = Liam** (auth · users · groups · search · stats · web service) · **P2 = friend** (posts · feed · comments · maps · Facebook · CSS · seed).
+Full reference: [`PROJECT_PLAN_EN.md`](PROJECT_PLAN_EN.md) / [`PROJECT_PLAN_HE.md`](PROJECT_PLAN_HE.md).
 
 ---
 
-## 🚀 Onboarding (each person, once)
+## 🔁 How we collaborate (the rhythm)
 
-**P1 (Liam) — already set up the repo.** Remaining: on GitHub add P2 as a **collaborator** (Settings → Collaborators), then protect `main` (Settings → Branches → require a PR + 1 approval).
+We **alternate**, and **every change is reviewed by the other person**. `main` is kept clean by discipline — **never commit to `main` directly.**
 
-**P2 (friend) — do this:**
+The loop, every feature:
+1. `git checkout main && git pull`
+2. `git checkout -b feature/<area>-<slug>`   ← work on a branch, never on `main`
+3. Build it with your Claude; commit in small logical steps
+4. `git push -u origin <branch>` → open a **Pull Request** on GitHub → tell your teammate
+5. Teammate: `git fetch && git checkout <branch>`, run it, read the code, **Approve** on GitHub → **Merge** → delete the branch
+6. Swap — now it's the other person's turn. Repeat.
+
+Rules: small commits (3–5/day), Conventional Commits (`feat:`, `fix:`, `docs:`), **never commit `.env` or secrets**, and **stay in your own files** (see Ownership below) so you don't collide.
+
+---
+
+## 👤 P2 (friend) — first-time setup
+
+**0. Accept the GitHub invite.** The repo is **private** — you can't clone until you accept. Check your email from GitHub, or https://github.com/notifications, or open the repo link and click *Accept invitation*.
+
+**1. Clone & install:**
 ```bash
 git clone https://github.com/liamgolanbusiness-prog/WebDevelopmentFinalProject.git
 cd WebDevelopmentFinalProject
 npm install
 git config user.name  "Your Real Name"
-git config user.email "your-github-email@example.com"   # YOUR GitHub email
-# create your .env from the template, then fill it in:
-copy .env.example .env        # Windows   (mac/linux: cp .env.example .env)
-npm run dev                   # http://localhost:3000 should show the ForkFeed home page
+git config user.email "your-github-email@example.com"   # the email on YOUR GitHub account
 ```
-Then open **Claude in this folder** and paste your block below.
+
+**2. Your own database (≈3 min):** create a free **MongoDB Atlas M0** cluster at https://www.mongodb.com/cloud/atlas/register → create a DB user → **Allow access from anywhere** → copy the connection string and add `/forkfeed` right before the `?`. *(Use your OWN cluster — that way you and Liam don't overwrite each other's data. Your Claude can walk you through this.)*
+
+**3. Create `.env`:** copy `.env.example` to `.env` (`copy .env.example .env` on Windows), set `MONGO_URI` to your string and `SESSION_SECRET` to any long random text. **`.env` is gitignored — never commit it.**
+
+**4. Run it:**
+```bash
+npm run seed     # sample data
+npm run dev      # http://localhost:3000  → should show ForkFeed + "✅ MongoDB connected"
+```
 
 ---
 
-## 🟦 P1 prompt — paste into Liam's Claude
+## ✅ P2 — your FIRST job: review & merge the auth PR (#1)
 
-> You are helping build **ForkFeed**, a recipes social network (Node + Express + EJS + Mongoose + MongoDB + vanilla JS/Ajax + Bootstrap + D3). **First read `docs/PROJECT_PLAN_EN.md`** — especially §5 (schemas), §6 (route table + JSON shape + partials), §8 (Git). My role is **P1**. The scaffold and the 4 models already exist. Build my areas, in order, each as its own `feature/*` branch + Pull Request:
-> 1. **Auth** — express-session (+ connect-mongo) and bcryptjs; `/register`, `/login`, `/logout` with server- and client-side validation; `requireLogin` and `requireOwner` middleware (already stubbed in `src/middleware/auth.js`).
-> 2. **Users** — profile view/edit/delete, `/api/users/search`, friends add/remove, and an **HTML5 canvas avatar editor** (draw the uploaded image to `<canvas>`, simple crop/filter, save the result to `avatarUrl`).
-> 3. **Groups** — full CRUD, join/leave, creator-only manage, extended manager search (req 26).
-> 4. **Two advanced searches** (≥3 params each) at `/api/posts/search` and `/api/groups/search` with UI forms (req 23).
-> 5. **Two MongoDB `$group` aggregations** (posts-per-day, posts-by-type) exposed as JSON, then a `/stats` page with **two D3 v7 graphs** reading them from live DB data (req 24, 33.i).
-> 6. **Web Service** — `/api/inspiration` fetching TheMealDB server-side (write the fetch yourself, no helper lib), shown in the sidebar (req 33.ii).
+Liam already opened **PR #1 — `feat(auth)`**. Land it before you build anything, because your features need login to exist:
+1. `git fetch && git checkout feature/auth && npm run dev` → test at `/login` with **alice / password123**.
+2. Read the auth code — ask your Claude *"explain every file in this PR"* (at the defense you're quizzed on **all** code, including code you didn't write).
+3. On GitHub → **Pull requests → #1 → Files changed → Review → Approve**, then **Merge pull request**, then **Delete branch**.
+4. `git checkout main && git pull` — now `main` has auth. You're ready to build.
+
+---
+
+## 🚀 P2 — then build your features (paste this into your Claude)
+
+> You are helping build **ForkFeed**, a recipes social network (Node + Express + EJS + Mongoose + MongoDB + vanilla JS/Ajax + Bootstrap + D3). **First read `docs/PROJECT_PLAN_EN.md` (§5 schemas, §6 routes + JSON shape + partials, §8 Git) and `docs/TEAM_KICKOFF.md`.** I'm **P2**. The scaffold, the 4 models, and auth are already in `main`. Build my areas one at a time — **each on its own `feature/*` branch, then I open a PR for Liam to review.** Order:
+> 1. **Posts** — full CRUD via the UI with **multer** uploads and three types (text; text+image; text+video using `<video>`); only the author can edit/delete (req 21, 22, 31). Protect routes with the existing `requireLogin`/`requireOwner` middleware.
+> 2. **Likes** (`POST /api/posts/:id/like`), **Comments** (create/delete via Ajax), and the **feed** at `GET /` = my posts + friends' posts + posts from groups I joined, newest first (req 27, 30).
+> 3. **Google Maps** `/map` + location CRUD at `/api/locations` (markers from the DB, key injected from the server) (req 33.iii).
+> 4. **Facebook Graph API** — POST to a Page `/feed` on a new recipe + `/api/fb/recent` to read recent posts (token from `.env`) (req 33.iv). **Validate a real test post on Day 1.**
+> 5. **CSS3** in `public/css/styles.css` (`@font-face`, `transition`, `multiple-columns`, `text-shadow`, `border-radius`) + semantic layout polish (req 31, 32).
+> 6. **`scripts/seed.js`** to realistic volume (≥10 users, ≥6 groups, ≥40 posts + comments + map locations) and a client/server **validation + error** pass so the server never crashes (req 28, 29).
 >
-> **Rules:** locked tech, NO React/Angular, NO ready HTML/CSS templates, NO library that does the web service for me. Follow §5/§6 exactly. Small commits on a `feature/*` branch → PR → my teammate approves → merge; never push to `main`; never commit secrets (`.env` is gitignored). After each feature, explain what the code does so I can defend it at the exam. Validate all input on both sides and never let the server crash.
+> **Rules:** locked tech — NO React/Angular, NO ready HTML/CSS templates, NO library that does the web service for me. Follow §5/§6 exactly. Small commits on a `feature/*` branch → push → I open a PR → Liam approves → merge. Never push to `main`; never commit secrets. After each feature, explain what the code does so I can defend it. Validate all input on both sides and never let the server crash.
 
 ---
 
-## 🟩 P2 prompt — paste into the friend's Claude
+## 🧭 Ownership (so PRs don't collide)
 
-> You are helping build **ForkFeed**, a recipes social network (Node + Express + EJS + Mongoose + MongoDB + vanilla JS/Ajax + Bootstrap + D3). **First read `docs/PROJECT_PLAN_EN.md`** — especially §5 (schemas), §6 (route table + JSON shape + partials), §8 (Git). My role is **P2**. The scaffold and the 4 models already exist. Build my areas, in order, each as its own `feature/*` branch + Pull Request:
-> 1. **Posts** — full CRUD via the UI with **multer** uploads and the three types (text; text+image; text+video using `<video>`); only the author may edit/delete (req 21, 22, 31).
-> 2. **Likes** at `/api/posts/:id/like`, **Comments** (create/delete via Ajax), and the **feed** at `GET /` = my posts + friends' posts + posts from groups I joined, newest first (req 27, 30).
-> 3. **Google Maps** `/map` page + location CRUD at `/api/locations` — markers read from the DB, addresses addable/editable/deletable in-app, Maps key injected from the server (req 33.iii).
-> 4. **Facebook Graph API** — POST to the Page `/feed` when a new recipe is created, and `/api/fb/recent` to read recent Page posts (broadcast + receive; token from `.env`) (req 33.iv). **Validate this on Day 1** (create FB app + test Page + token + one test post).
-> 5. **CSS3** in `public/css/styles.css`: `@font-face`, `transition`, `multiple-columns`, `text-shadow`, `border-radius`; plus semantic layout polish (req 31, 32).
-> 6. **`scripts/seed.js`** to realistic volume (≥10 users, ≥6 groups, ≥40 posts + comments + map locations) and a client/server **validation + error** pass so the server never crashes on bad input (req 28, 29).
->
-> **Rules:** locked tech, NO React/Angular, NO ready HTML/CSS templates, NO library that does the web service for me. Follow §5/§6 exactly. Small commits on a `feature/*` branch → PR → my teammate approves → merge; never push to `main`; never commit secrets (`.env` is gitignored). After each feature, explain what the code does so I can defend it at the exam. Validate all input on both sides and never let the server crash.
+| Area | Owner | Main files |
+|---|---|---|
+| auth, users, groups, search, stats, web service | **P1** | `controllers/{auth,user,group,search,stats,integration}`, their routes, `views/{auth,users,groups,stats}`, `middleware/auth.js` |
+| posts, feed, comments, maps, Facebook, CSS, seed | **P2** | `controllers/{post,comment,map,integration-fb}`, their routes, `views/{posts,feed,map}`, `public/css/styles.css`, `scripts/seed.js` |
+| **shared — coordinate / pull first** | both | `src/app.js` (route mounting — add your line, pull before), `views/partials/*`, `models/*` (already defined — **don't rename fields**) |
 
 ---
 
-## 🇮🇱 גרסה עברית — מה לשלוח לחבר
+## 🇮🇱 לחבר — בקצרה
 
-שלח לחבר את הקישור ל‑repo ואת ההוראות: לעשות `git clone`, `npm install`, להגדיר `git config` עם החשבון שלו, ליצור `.env` מ‑`.env.example`, ולהריץ `npm run dev`. אחר כך לפתוח את **Claude בתיקייה** ולהדביק את **בלוק P2** שלמעלה. (הפרומפטים באנגלית — Claude מבין מצוין; כל שאר ההנחיות בעברית ב‑`PROJECT_PLAN_HE.md`.)
-
-**חלוקה:** אתה **P1** (תשתית, auth, משתמשים, קבוצות, חיפוש, סטטיסטיקות, web service). החבר **P2** (פוסטים, פיד, מפה, פייסבוק, CSS, seed). כל אחד עובד על branch משלו, פותח PR, והשני מאשר — כך גם מקיימים את דרישת ה‑Git וגם שניכם מכירים את כל הקוד להגנה.
+1. **קבל את ההזמנה** ל‑GitHub (מייל / notifications) — בלי זה אי אפשר ל‑clone (ה‑repo פרטי).
+2. `git clone` → `npm install` → הגדר `git config` עם החשבון שלך → צור Atlas משלך → `.env` עם ה‑MONGO_URI שלך → `npm run seed` → `npm run dev`.
+3. **המשימה הראשונה שלך:** בדוק ואשר את **PR #1 (auth)** של ליאם ב‑GitHub (Approve → Merge), כי כל הפיצ'רים שלך תלויים בהתחברות. בקש מה‑Claude שלך *"תסביר כל קובץ ב‑PR"* כדי שתוכל להגן עליו במבחן.
+4. אחר כך פתח את **Claude בתיקייה** והדבק את הפרומפט שלמעלה (🚀). תתחיל מ‑**Posts**, כל פיצ'ר על branch נפרד → PR → ליאם מאשר → merge. אתם **מתחלפים**: הוא דוחף, אתה מאשר; אתה דוחף, הוא מאשר.
