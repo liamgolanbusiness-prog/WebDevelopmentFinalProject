@@ -34,14 +34,34 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 .site-aside { margin-top: 1.5rem; }
 .site-footer { text-align: center; padding: 1.5rem; color: #888; }
 
-/* req 32: multiple-columns — apply where it fits, e.g. an ingredients list:
-   .ingredients { column-count: 2; column-gap: 2rem; } */
-
 /* ---- Auth forms ---- */
 .auth-card form { display: flex; flex-direction: column; gap: .8rem; max-width: 380px; margin-top: 1rem; }
 .auth-card label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; color: #555; }
-.auth-card input { padding: .55rem .7rem; border: 1px solid #d8c9c0; border-radius: 8px; font: inherit; }
-.auth-card input:focus { outline: 2px solid var(--brand); border-color: transparent; }
+.auth-card input, .auth-card textarea { padding: .55rem .7rem; border: 1px solid #d8c9c0; border-radius: 8px; font: inherit; }
+.auth-card input:focus, .auth-card textarea:focus { outline: 2px solid var(--brand); border-color: transparent; }
 .auth-card .btn { align-self: flex-start; border: none; cursor: pointer; }
 .muted { color: #aaa; font-weight: 400; }
 .form-error { color: #c0392b; font-weight: 600; margin: .25rem 0; }
+
+/* ---- Posts ---- */
+.btn-danger { background: #c0392b; margin-top: .5rem; }
+.btn-danger:hover { background: #962d20; }
+
+.post-media { display: block; max-width: 100%; max-height: 420px; border-radius: 12px; margin: 1rem 0; }
+
+.post-body { white-space: pre-wrap; line-height: 1.5; }
+
+/* req 32: multiple-columns */
+.ingredients { column-count: 2; column-gap: 2rem; padding-left: 1.2rem; }
+
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tag { background: #fff0e8; color: var(--brand-dark); padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; }
+
+.post-list-header { display: flex; justify-content: space-between; align-items: center; }
+
+.post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+.post-card { display: block; background: #fff; border-radius: 12px; overflow: hidden; text-decoration: none; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.06); transition: transform .15s ease, box-shadow .15s ease; }
+.post-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.1); }
+.post-card img, .post-card video { width: 100%; height: 140px; object-fit: cover; display: block; }
+.post-card-body { padding: .8rem; }
+.post-card-body h3 { margin: 0 0 .3rem; font-size: 1rem; }
