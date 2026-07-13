@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero auth-card">
+    <h1>Log in</h1>
+    <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+    <form action="/login" method="POST" novalidate>
+      <label>Username
+        <input name="username" required value="<%= values.username || '' %>" autocomplete="username" />
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password" />
+      </label>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p>No account yet? <a href="/register">Register</a></p>
+  </section>
+</main>
+<%- include('../partials/footer') %>
