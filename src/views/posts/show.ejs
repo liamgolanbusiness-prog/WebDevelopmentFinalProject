@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero post-detail">
+    <h1><%= post.title %></h1>
+    <p class="muted">
+      by <%= post.author.displayName || post.author.username %> · <%= post.type %>
+      <% if (post.prepTime) { %> · <%= post.prepTime %> min<% } %>
+    </p>
+
+    <% if (post.mediaUrl) { %>
+      <% if (post.type === 'video') { %>
+        <video src="<%= post.mediaUrl %>" controls class="post-media"></video>
+      <% } else { %>
+        <img src="<%= post.mediaUrl %>" alt="<%= post.title %>" class="post-media" />
+      <% } %>
+    <% } %>
+
+    <% if (post.body) { %><p class="post-body"><%= post.body %></p><% } %>
+
+    <% if (post.ingredients.length) { %>
+      <h3>Ingredients</h3>
+      <ul class="ingredients">
+        <% post.ingredients.forEach(function (item) { %><li><%= item %></li><% }); %>
+      </ul>
+    <% } %>
+
+    <% if (post.tags.length) { %>
+      <p class="tags">
+        <% post.tags.forEach(function (tag) { %><span class="tag">#<%= tag %></span><% }); %>
+      </p>
+    <% } %>
+
+    <% if (isOwner) { %>
+      <a class="btn" href="/posts/<%= post._id %>/edit">Edit</a>
+    <% } %>
+  </section>
+</main>
+<%- include('../partials/footer') %>

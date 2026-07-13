@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero auth-card">
+    <h1>Edit post</h1>
+    <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+    <% if (post.mediaUrl) { %>
+      <p class="muted">Current media: <%= post.type %></p>
+      <% if (post.type === 'video') { %>
+        <video src="<%= post.mediaUrl %>" controls class="post-media"></video>
+      <% } else { %>
+        <img src="<%= post.mediaUrl %>" alt="<%= post.title %>" class="post-media" />
+      <% } %>
+    <% } %>
+    <form action="/posts/<%= post._id %>?_method=PUT" method="POST" enctype="multipart/form-data" novalidate>
+      <label>Title
+        <input name="title" required value="<%= values.title || '' %>" />
+      </label>
+      <label>Recipe instructions
+        <textarea name="body" rows="5"><%= values.body || '' %></textarea>
+      </label>
+      <label>Ingredients (comma-separated)
+        <input name="ingredients" value="<%= values.ingredients || '' %>" />
+      </label>
+      <label>Tags (comma-separated)
+        <input name="tags" value="<%= values.tags || '' %>" />
+      </label>
+      <label>Prep time (minutes)
+        <input type="number" name="prepTime" min="0" value="<%= values.prepTime || '' %>" />
+      </label>
+      <label>Replace photo/video (optional)
+        <input type="file" name="media" accept="image/*,video/*" />
+      </label>
+      <button class="btn" type="submit">Save changes</button>
+    </form>
+    <form action="/posts/<%= post._id %>/delete" method="POST" onsubmit="return confirm('Delete this post?');">
+      <button class="btn btn-danger" type="submit">Delete post</button>
+    </form>
+  </section>
+</main>
+<script src="/js/posts.js"></script>
+<%- include('../partials/footer') %>

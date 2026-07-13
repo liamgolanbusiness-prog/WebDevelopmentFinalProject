@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <div class="post-list-header">
+      <h1>My posts</h1>
+      <a class="btn" href="/posts/new">New post</a>
+    </div>
+
+    <% if (!posts.length) { %>
+      <p class="muted">You haven't posted anything yet.</p>
+    <% } else { %>
+      <div class="post-grid">
+        <% posts.forEach(function (post) { %>
+          <a class="post-card" href="/posts/<%= post._id %>">
+            <% if (post.mediaUrl && post.type === 'image') { %>
+              <img src="<%= post.mediaUrl %>" alt="<%= post.title %>" />
+            <% } else if (post.mediaUrl && post.type === 'video') { %>
+              <video src="<%= post.mediaUrl %>" muted></video>
+            <% } %>
+            <div class="post-card-body">
+              <h3><%= post.title %></h3>
+              <p class="muted"><%= post.type %><% if (post.prepTime) { %> · <%= post.prepTime %> min<% } %></p>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</main>
+<%- include('../partials/footer') %>
