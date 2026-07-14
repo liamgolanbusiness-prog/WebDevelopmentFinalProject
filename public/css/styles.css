@@ -80,3 +80,28 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 #avatarCanvas { display: block; width: 220px; height: 220px; border-radius: 50%; background: #f3e7df; object-fit: cover; }
 .avatar-controls { display: flex; flex-direction: column; gap: .5rem; margin-top: .8rem; }
 .avatar-controls .checkbox { flex-direction: row; align-items: center; gap: .4rem; }
+
+/* ---- Feed / likes / comments ---- */
+.feed-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+.feed-card { display: flex; gap: 1rem; background: #fff; border-radius: 12px; padding: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.feed-card-media { flex: 0 0 140px; }
+.feed-card-media img, .feed-card-media video { width: 140px; height: 100px; object-fit: cover; border-radius: 8px; display: block; }
+.feed-card-body { flex: 1; min-width: 0; }
+.feed-card-title { text-decoration: none; color: var(--ink); }
+.feed-card-title h3 { margin: 0 0 .2rem; }
+.feed-card-actions { display: flex; align-items: center; gap: 1rem; margin-top: .5rem; }
+
+.like-btn { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 1px solid #eadfd8; border-radius: 999px; padding: .3rem .8rem; cursor: pointer; font: inherit; transition: transform .1s ease, border-color .15s ease; }
+.like-btn:hover { border-color: var(--brand); }
+.like-btn:active { transform: scale(0.94); }
+.comment-link { color: var(--ink); text-decoration: none; }
+.comment-link:hover { color: var(--brand); }
+
+.comment-form { display: flex; gap: .6rem; align-items: flex-start; margin: 1rem 0; }
+.comment-form textarea { flex: 1; padding: .55rem .7rem; border: 1px solid #d8c9c0; border-radius: 8px; font: inherit; resize: vertical; }
+.comment-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
+.comment { display: flex; align-items: baseline; gap: .5rem; background: #fff7f2; border-radius: 8px; padding: .5rem .8rem; }
+.comment-author { font-weight: 600; }
+.comment-text { flex: 1; }
+.comment-delete { background: none; border: none; color: #aaa; cursor: pointer; font-size: .9rem; }
+.comment-delete:hover { color: #c0392b; }

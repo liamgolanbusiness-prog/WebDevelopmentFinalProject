@@ -2,15 +2,10 @@
 <%- include('partials/nav') %>
 <main class="container">
   <section class="hero">
-    <% if (currentUser) { %>
-      <h1>Welcome back, <%= currentUser.displayName || currentUser.username %> 🍴</h1>
-      <p>You're logged in. Your personalized feed will live here soon.</p>
-    <% } else { %>
-      <h1>Welcome to ForkFeed 🍴</h1>
-      <p>The recipe social network for sharing and discovering recipes.</p>
-      <a class="btn" href="/register">Get started</a>
-      <a class="btn" href="/login">Log in</a>
-    <% } %>
+    <h1>Welcome to ForkFeed 🍴</h1>
+    <p>The recipe social network for sharing and discovering recipes.</p>
+    <a class="btn" href="/register">Get started</a>
+    <a class="btn" href="/login">Log in</a>
   </section>
   <%- include('partials/aside') %>
 </main>

@@ -1,7 +1,9 @@
 const fs = require('fs');
 const path = require('path');
+const mongoose = require('mongoose');
 const { validationResult } = require('express-validator');
 const Post = require('../models/Post');
+const Comment = require('../models/Comment');
 
 // "chocolate, cake, dessert" -> ["chocolate", "cake", "dessert"]
 function splitList(value) {
@@ -76,10 +78,41 @@ exports.show = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id).populate('author', 'username displayName avatarUrl');
     if (!post) return res.status(404).render('error', { title: 'Not found', message: 'Post not found.' });
-    const isOwner = String(post.author._id) === String(req.session.user._id);
-    res.render('posts/show', { title: post.title, post, isOwner });
+    const myId = String(req.session.user._id);
+    const isOwner = String(post.author._id) === myId;
+    const comments = await Comment.find({ post: post._id }).sort({ createdAt: 1 }).populate('author', 'username displayName');
+    res.render('posts/show', {
+      title: post.title,
+      post,
+      isOwner,
+      comments,
+      myId,
+      liked: post.likes.some((id) => String(id) === myId),
+      likesCount: post.likes.length,
+    });
   } catch (e) {
     next(e);
+  }
+};
+
+// POST /api/posts/:id/like — toggle like/unlike (req 30: Ajax)
+exports.toggleLike = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ ok: false, error: 'Post not found.' });
+    }
+    const post = await Post.findById(req.params.id).select('likes');
+    if (!post) return res.status(404).json({ ok: false, error: 'Post not found.' });
+
+    const myId = String(req.session.user._id);
+    const idx = post.likes.findIndex((id) => String(id) === myId);
+    if (idx === -1) post.likes.push(req.session.user._id);
+    else post.likes.splice(idx, 1);
+    await post.save();
+
+    res.json({ ok: true, data: { liked: idx === -1, likesCount: post.likes.length } });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: 'Could not update like.' });
   }
 };
 
