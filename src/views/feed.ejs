@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>Feed</h1>
+
+    <% if (!feedPosts.length) { %>
+      <p class="muted">No posts yet — add friends, join a group, or <a href="/posts/new">write your first recipe</a>.</p>
+    <% } else { %>
+      <div class="feed-list">
+        <% feedPosts.forEach(function (item) { %>
+          <article class="feed-card">
+            <a class="feed-card-media" href="/posts/<%= item.post._id %>">
+              <% if (item.post.mediaUrl && item.post.type === 'image') { %>
+                <img src="<%= item.post.mediaUrl %>" alt="<%= item.post.title %>" />
+              <% } else if (item.post.mediaUrl && item.post.type === 'video') { %>
+                <video src="<%= item.post.mediaUrl %>" muted></video>
+              <% } %>
+            </a>
+            <div class="feed-card-body">
+              <a class="feed-card-title" href="/posts/<%= item.post._id %>"><h3><%= item.post.title %></h3></a>
+              <p class="muted">
+                by <%= item.post.author.displayName || item.post.author.username %> · <%= item.post.type %>
+                <% if (item.post.prepTime) { %> · <%= item.post.prepTime %> min<% } %>
+              </p>
+              <div class="feed-card-actions">
+                <button
+                  class="like-btn"
+                  data-id="<%= item.post._id %>"
+                  data-liked="<%= item.liked %>"
+                  aria-pressed="<%= item.liked %>"
+                >
+                  <span class="like-icon"><%= item.liked ? '❤️' : '🤍' %></span>
+                  <span class="like-count"><%= item.likesCount %></span>
+                </button>
+                <a class="comment-link" href="/posts/<%= item.post._id %>#comments">💬 <%= item.commentsCount %></a>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+  <%- include('partials/aside') %>
+</main>
+<script src="/js/social.js"></script>
+<%- include('partials/footer') %>

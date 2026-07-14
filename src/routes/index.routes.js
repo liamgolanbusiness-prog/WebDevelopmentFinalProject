@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const feedCtrl = require('../controllers/feedController');
 
-// Landing page. P2 will later turn "/" into the authenticated FEED (req 27),
-// behind requireLogin. For now it shows a public welcome page.
-router.get('/', (req, res) => {
-  res.render('home', { title: 'ForkFeed' });
+// "/" is the public landing page when logged out, and the personalized
+// feed (req 27: own + friends' + joined groups' posts) when logged in.
+router.get('/', (req, res, next) => {
+  if (!req.session.user) return res.render('home', { title: 'ForkFeed' });
+  feedCtrl.index(req, res, next);
 });
 
 module.exports = router;
