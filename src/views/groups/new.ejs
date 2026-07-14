@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero auth-card">
+    <h1>New group</h1>
+    <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+    <form action="/groups" method="POST" novalidate>
+      <label>Name
+        <input name="name" required minlength="2" maxlength="60" value="<%= values.name || '' %>" />
+      </label>
+      <label>Category
+        <input name="category" maxlength="40" placeholder="e.g. Italian, Vegan, Street Food" value="<%= values.category || '' %>" />
+      </label>
+      <label>Description
+        <textarea name="description" rows="3" maxlength="500"><%= values.description || '' %></textarea>
+      </label>
+      <button class="btn" type="submit">Create group</button>
+    </form>
+  </section>
+</main>
+<%- include('../partials/footer') %>

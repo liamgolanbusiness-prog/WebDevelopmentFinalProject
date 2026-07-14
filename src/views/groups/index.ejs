@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <div class="post-list-header">
+      <h1>Groups</h1>
+      <a class="btn" href="/groups/new">New group</a>
+    </div>
+    <input type="search" id="groupSearch" class="search-input" placeholder="Search groups by name or category…" value="<%= q %>" autocomplete="off" />
+    <div id="groupResults" class="group-grid">
+      <% groups.forEach(function (g) { %>
+        <a class="group-card" href="/groups/<%= g._id %>">
+          <span class="group-cat"><%= g.category %></span>
+          <h3><%= g.name %></h3>
+          <p class="muted"><%= g.members.length %> member<%= g.members.length === 1 ? '' : 's' %></p>
+        </a>
+      <% }); %>
+    </div>
+    <% if (!groups.length) { %><p class="muted" id="noGroups">No groups yet — create the first one!</p><% } %>
+  </section>
+</main>
+<script src="/js/groups.js"></script>
+<%- include('../partials/footer') %>
