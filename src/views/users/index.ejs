@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>People</h1>
+    <input type="search" id="userSearch" class="search-input" placeholder="Search people by name…" value="<%= q %>" autocomplete="off" />
+    <div id="userResults" class="user-grid">
+      <% users.forEach(function (u) { %>
+        <a class="user-card" href="/users/<%= u._id %>">
+          <span class="avatar" <% if (u.avatarUrl) { %>style="background-image:url('<%= u.avatarUrl %>')"<% } %>><% if (!u.avatarUrl) { %><%= (u.displayName || u.username).charAt(0).toUpperCase() %><% } %></span>
+          <span class="user-name"><%= u.displayName || u.username %></span>
+          <span class="muted">@<%= u.username %></span>
+        </a>
+      <% }); %>
+    </div>
+    <% if (!users.length) { %><p class="muted" id="noResults">No people found.</p><% } %>
+  </section>
+</main>
+<script src="/js/users.js"></script>
+<%- include('../partials/footer') %>
