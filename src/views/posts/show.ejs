@@ -31,9 +31,41 @@
       </p>
     <% } %>
 
-    <% if (isOwner) { %>
-      <a class="btn" href="/posts/<%= post._id %>/edit">Edit</a>
-    <% } %>
+    <div class="feed-card-actions">
+      <button
+        class="like-btn"
+        data-id="<%= post._id %>"
+        data-liked="<%= liked %>"
+        aria-pressed="<%= liked %>"
+      >
+        <span class="like-icon"><%= liked ? '❤️' : '🤍' %></span>
+        <span class="like-count"><%= likesCount %></span>
+      </button>
+      <% if (isOwner) { %>
+        <a class="btn" href="/posts/<%= post._id %>/edit">Edit</a>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="hero" id="comments">
+    <h2>Comments</h2>
+    <form id="commentForm" data-post-id="<%= post._id %>" class="comment-form">
+      <textarea name="text" rows="2" placeholder="Write a comment…" required></textarea>
+      <button class="btn" type="submit">Post</button>
+    </form>
+    <ul id="commentList" class="comment-list">
+      <% comments.forEach(function (c) { %>
+        <li class="comment" data-id="<%= c._id %>">
+          <span class="comment-author"><%= c.author.displayName || c.author.username %></span>
+          <span class="comment-text"><%= c.text %></span>
+          <% if (String(c.author._id) === myId) { %>
+            <button class="comment-delete" data-id="<%= c._id %>" title="Delete comment">✕</button>
+          <% } %>
+        </li>
+      <% }); %>
+    </ul>
+    <p class="muted" id="noComments" <% if (comments.length) { %>hidden<% } %>>No comments yet.</p>
   </section>
 </main>
+<script src="/js/social.js"></script>
 <%- include('../partials/footer') %>
