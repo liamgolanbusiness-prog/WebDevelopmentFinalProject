@@ -48,8 +48,8 @@ app.use('/api', require('./routes/apiUser.routes'));
 // P1: app.use('/groups', require('./routes/group.routes'));
 // P1: app.use('/stats',  require('./routes/stats.routes'));
 app.use('/posts', require('./routes/post.routes'));
+app.use('/api', require('./routes/api.routes'));
 // P2: app.use('/map',    require('./routes/map.routes'));
-// P2: app.use('/api',    require('./routes/api.routes'));
 
 // ---- Errors (keep the server alive on bad input — req 29) ----
 app.use(notFound);
