@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero auth-card">
+    <h1>New post</h1>
+    <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+    <form action="/posts" method="POST" enctype="multipart/form-data" novalidate>
+      <label>Title
+        <input name="title" required value="<%= values.title || '' %>" />
+      </label>
+      <label>Recipe instructions
+        <textarea name="body" rows="5"><%= values.body || '' %></textarea>
+      </label>
+      <label>Ingredients (comma-separated)
+        <input name="ingredients" placeholder="flour, sugar, eggs" value="<%= values.ingredients || '' %>" />
+      </label>
+      <label>Tags (comma-separated)
+        <input name="tags" placeholder="vegan, dessert" value="<%= values.tags || '' %>" />
+      </label>
+      <label>Prep time (minutes)
+        <input type="number" name="prepTime" min="0" value="<%= values.prepTime || '' %>" />
+      </label>
+      <label>Photo or video (optional)
+        <input type="file" name="media" accept="image/*,video/*" />
+      </label>
+      <button class="btn" type="submit">Publish</button>
+    </form>
+  </section>
+</main>
+<script src="/js/posts.js"></script>
+<%- include('../partials/footer') %>

@@ -45,7 +45,7 @@ app.use('/', require('./routes/auth.routes'));
 // P1: app.use('/users',  require('./routes/user.routes'));
 // P1: app.use('/groups', require('./routes/group.routes'));
 // P1: app.use('/stats',  require('./routes/stats.routes'));
-// P2: app.use('/posts',  require('./routes/post.routes'));
+app.use('/posts', require('./routes/post.routes'));
 // P2: app.use('/map',    require('./routes/map.routes'));
 // P2: app.use('/api',    require('./routes/api.routes'));
 
