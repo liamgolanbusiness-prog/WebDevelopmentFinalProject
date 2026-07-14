@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero profile-header">
+    <span class="avatar avatar-lg" <% if (user.avatarUrl) { %>style="background-image:url('<%= user.avatarUrl %>')"<% } %>><% if (!user.avatarUrl) { %><%= (user.displayName || user.username).charAt(0).toUpperCase() %><% } %></span>
+    <div class="profile-meta">
+      <h1><%= user.displayName || user.username %></h1>
+      <p class="muted">@<%= user.username %></p>
+      <% if (user.bio) { %><p class="post-body"><%= user.bio %></p><% } %>
+      <p class="muted"><%= user.friends.length %> friend<%= user.friends.length === 1 ? '' : 's' %></p>
+
+      <% if (isMe) { %>
+        <a class="btn" href="/profile/edit">Edit profile</a>
+      <% } else { %>
+        <button class="btn" id="friendBtn" data-id="<%= user._id %>" data-friend="<%= isFriend %>">
+          <%= isFriend ? 'Remove friend' : 'Add friend' %>
+        </button>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (user.friends.length) { %>
+    <section class="hero">
+      <h2>Friends</h2>
+      <div class="user-grid">
+        <% user.friends.forEach(function (f) { %>
+          <a class="user-card" href="/users/<%= f._id %>">
+            <span class="avatar" <% if (f.avatarUrl) { %>style="background-image:url('<%= f.avatarUrl %>')"<% } %>><% if (!f.avatarUrl) { %><%= (f.displayName || f.username).charAt(0).toUpperCase() %><% } %></span>
+            <span class="user-name"><%= f.displayName || f.username %></span>
+          </a>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="hero">
+    <h2><%= isMe ? 'Your' : 'Their' %> recent posts</h2>
+    <% if (!posts.length) { %>
+      <p class="muted">No posts yet.</p>
+    <% } else { %>
+      <div class="post-grid">
+        <% posts.forEach(function (post) { %>
+          <a class="post-card" href="/posts/<%= post._id %>">
+            <% if (post.mediaUrl && post.type === 'image') { %><img src="<%= post.mediaUrl %>" alt="<%= post.title %>" /><% } %>
+            <div class="post-card-body">
+              <h3><%= post.title %></h3>
+              <p class="muted"><%= post.type %></p>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</main>
+<script src="/js/users.js"></script>
+<%- include('../partials/footer') %>
