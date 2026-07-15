@@ -1,0 +1,52 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <p class="muted"><%= group.category %></p>
+    <h1><%= group.name %></h1>
+    <% if (group.description) { %><p class="post-body"><%= group.description %></p><% } %>
+    <p class="muted">Managed by <%= group.creator.displayName || group.creator.username %> · <%= group.members.length %> member<%= group.members.length === 1 ? '' : 's' %></p>
+
+    <div class="group-actions">
+      <% if (isManager) { %>
+        <a class="btn" href="/groups/<%= group._id %>/edit">Manage group</a>
+      <% } else if (isMember) { %>
+        <form action="/groups/<%= group._id %>/leave" method="POST"><button class="btn btn-danger" type="submit">Leave group</button></form>
+      <% } else { %>
+        <form action="/groups/<%= group._id %>/join" method="POST"><button class="btn" type="submit">Join group</button></form>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="hero">
+    <h2>Members</h2>
+    <div class="user-grid">
+      <% group.members.forEach(function (m) { %>
+        <a class="user-card" href="/users/<%= m._id %>">
+          <span class="avatar" <% if (m.avatarUrl) { %>style="background-image:url('<%= m.avatarUrl %>')"<% } %>><% if (!m.avatarUrl) { %><%= (m.displayName || m.username).charAt(0).toUpperCase() %><% } %></span>
+          <span class="user-name"><%= m.displayName || m.username %></span>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="hero">
+    <h2>Posts in this group</h2>
+    <% if (!posts.length) { %>
+      <p class="muted">No posts in this group yet.</p>
+    <% } else { %>
+      <div class="post-grid">
+        <% posts.forEach(function (post) { %>
+          <a class="post-card" href="/posts/<%= post._id %>">
+            <% if (post.mediaUrl && post.type === 'image') { %><img src="<%= post.mediaUrl %>" alt="<%= post.title %>" /><% } %>
+            <div class="post-card-body">
+              <h3><%= post.title %></h3>
+              <p class="muted">by <%= post.author.displayName || post.author.username %></p>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</main>
+<%- include('../partials/footer') %>

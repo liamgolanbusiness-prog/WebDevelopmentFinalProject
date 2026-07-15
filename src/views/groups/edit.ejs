@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="container">
+  <section class="hero auth-card">
+    <h1>Manage group</h1>
+    <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+    <form action="/groups/<%= group._id %>?_method=PUT" method="POST" novalidate>
+      <label>Name
+        <input name="name" required minlength="2" maxlength="60" value="<%= values.name || '' %>" />
+      </label>
+      <label>Category
+        <input name="category" maxlength="40" value="<%= values.category || '' %>" />
+      </label>
+      <label>Description
+        <textarea name="description" rows="3" maxlength="500"><%= values.description || '' %></textarea>
+      </label>
+      <button class="btn" type="submit">Save changes</button>
+    </form>
+    <hr />
+    <form action="/groups/<%= group._id %>/delete" method="POST" onsubmit="return confirm('Delete this group? Posts stay but are un-grouped.');">
+      <button class="btn btn-danger" type="submit">Delete group</button>
+    </form>
+  </section>
+</main>
+<%- include('../partials/footer') %>

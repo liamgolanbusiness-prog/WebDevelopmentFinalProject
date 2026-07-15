@@ -105,3 +105,12 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 .comment-text { flex: 1; }
 .comment-delete { background: none; border: none; color: #aaa; cursor: pointer; font-size: .9rem; }
 .comment-delete:hover { color: #c0392b; }
+
+/* ---- Groups ---- */
+.group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.group-card { display: block; background: #fff; border-radius: 12px; padding: 1.1rem; text-decoration: none; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.06); transition: transform .15s ease; }
+.group-card:hover { transform: translateY(-3px); }
+.group-card h3 { margin: .3rem 0 .2rem; }
+.group-cat { display: inline-block; background: #fff0e8; color: var(--brand-dark); padding: .15rem .6rem; border-radius: 999px; font-size: .8rem; }
+.group-actions { margin-top: 1rem; }
+.group-actions form { display: inline; }
