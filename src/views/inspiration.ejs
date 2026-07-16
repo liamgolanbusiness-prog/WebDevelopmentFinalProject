@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>Recipe inspiration</h1>
+    <p class="muted">
+      Stuck for ideas? We send your search to <strong>TheMealDB</strong> and show what it sends back.
+      Leave it empty for a random dish.
+    </p>
+    <form id="inspirationForm" class="inspiration-form">
+      <input name="q" id="inspirationQuery" class="search-input" placeholder="e.g. chicken, pasta, arrabiata…" autocomplete="off" />
+      <button class="btn" type="submit">Get inspired</button>
+      <button class="btn btn-ghost" type="button" id="randomBtn">Surprise me</button>
+    </form>
+    <p class="muted" id="inspirationStatus">Loading a dish…</p>
+  </section>
+
+  <section class="hero">
+    <div id="inspirationResults" class="meal-list"></div>
+  </section>
+</main>
+<script src="/js/inspiration.js"></script>
+<%- include('partials/footer') %>

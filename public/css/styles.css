@@ -128,3 +128,20 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 .location-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 10px; padding: .7rem 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
 .location-delete { background: none; border: none; color: #aaa; cursor: pointer; font-size: .95rem; }
 .location-delete:hover { color: #c0392b; }
+
+/* ---- Recipe inspiration (Web Service) ---- */
+.inspiration-form { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+.inspiration-form .search-input { margin: 0; flex: 1; min-width: 220px; }
+.inspiration-form .btn { margin-top: 0; border: none; cursor: pointer; }
+.btn-ghost { background: transparent; color: var(--brand-dark); border: 1px solid var(--brand); }
+.btn-ghost:hover { background: #fff0e8; }
+.meal-list { display: flex; flex-direction: column; gap: 1.2rem; }
+.meal-card { display: flex; gap: 1.2rem; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.meal-thumb { width: 200px; height: 200px; object-fit: cover; flex: 0 0 200px; }
+.meal-body { padding: 1rem 1.2rem 1.2rem 0; min-width: 0; }
+.meal-body h3 { margin: 0 0 .4rem; }
+@media (max-width: 640px) {
+  .meal-card { flex-direction: column; }
+  .meal-thumb { width: 100%; flex: none; height: 180px; }
+  .meal-body { padding: 0 1rem 1rem; }
+}
