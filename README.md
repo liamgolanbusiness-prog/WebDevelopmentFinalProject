@@ -12,7 +12,8 @@ Stack: **Node.js + Express + MongoDB (Mongoose) + EJS + vanilla JS/Ajax + Bootst
 | Users — profiles, search, mutual friends, HTML5 canvas avatar editor | P1 | ✅ merged |
 | Feed (`GET /` = own + friends' + joined-group posts), likes, comments — all Ajax | P2 | ✅ merged |
 | Groups — create/join/leave/manage, creator-only edit/delete, search | P1 | ✅ merged |
-| Advanced search (≥3 params), GroupBy aggregations, D3 stats charts | P1 | ⏳ not started |
+| Advanced search — recipes (tag/ingredient/prepTime/type/date) & groups (category/minMembers/date), ≥3 params each | P1 | ✅ merged |
+| GroupBy aggregations, D3 stats charts, Web Service (TheMealDB) | P1 | ⏳ not started |
 | Google Maps + location CRUD, Facebook Graph API broadcast/read, CSS3 polish, seed data | P2 | ⏳ not started |
 
 ## 👥 Team — start here
@@ -31,8 +32,8 @@ npm run dev               # http://localhost:3000
 ```
 src/
   models/       User, Group, Post, Comment
-  controllers/  auth, post, comment, feed, user, group
-  routes/       auth, post, api (likes+comments), apiUser, apiGroup, user, profile, group, index (feed)
+  controllers/  auth, post, comment, feed, user, group, search
+  routes/       auth, post, api (likes+comments), apiUser, apiSearch, user, profile, group, search, index (feed)
   views/        auth/  posts/  users/  profile/  groups/  partials/  feed.ejs  home.ejs
   middleware/   auth (requireLogin/requireOwner), upload (multer), validate, error
   config/       db.js
