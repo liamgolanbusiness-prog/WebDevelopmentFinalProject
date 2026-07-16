@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>Food spots</h1>
+    <p class="muted">Recipe-worthy places, pinned by the community.</p>
+
+    <% if (key) { %>
+      <div id="map" class="map-canvas"></div>
+    <% } else { %>
+      <p class="form-error">
+        No Google Maps key configured (set <code>GOOGLE_MAPS_KEY</code> in <code>.env</code>) — showing the list view only.
+      </p>
+    <% } %>
+
+    <form id="locationForm" class="search-form" data-my-id="<%= currentUser._id %>">
+      <label>Name <input name="name" required placeholder="Mario's Pizzeria" /></label>
+      <label>Address <input name="address" required placeholder="12 Rothschild Blvd, Tel Aviv" /></label>
+      <label>Category <input name="category" placeholder="Pizza" /></label>
+      <label>Latitude <input name="lat" type="number" step="any" required placeholder="32.0644" /></label>
+      <label>Longitude <input name="lng" type="number" step="any" required placeholder="34.7743" /></label>
+      <button class="btn" type="submit">Add spot</button>
+    </form>
+    <p class="muted" id="locationError" hidden></p>
+    <% if (key) { %><p class="muted">Tip: click anywhere on the map to fill in the coordinates.</p><% } %>
+
+    <ul id="locationList" class="location-list"></ul>
+  </section>
+</main>
+<% if (key) { %>
+  <script src="https://maps.googleapis.com/maps/api/js?key=<%= key %>&callback=initMap" async defer></script>
+<% } %>
+<script>window.MAPS_KEY = <%- JSON.stringify(!!key) %>;</script>
+<script src="/js/map.js"></script>
+<%- include('partials/footer') %>

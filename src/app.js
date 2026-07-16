@@ -51,7 +51,8 @@ app.use('/api', require('./routes/apiSearch.routes'));
 // P1: app.use('/stats',  require('./routes/stats.routes'));
 app.use('/posts', require('./routes/post.routes'));
 app.use('/api', require('./routes/api.routes'));
-// P2: app.use('/map',    require('./routes/map.routes'));
+app.use('/map', require('./routes/map.routes'));
+app.use('/api', require('./routes/apiLocation.routes'));
 
 // ---- Errors (keep the server alive on bad input — req 29) ----
 app.use(notFound);
