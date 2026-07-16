@@ -24,16 +24,8 @@ exports.list = async (req, res, next) => {
   }
 };
 
-// GET /api/groups/search — Ajax live search
-exports.searchApi = async (req, res) => {
-  try {
-    const q = (req.query.q || '').trim();
-    const groups = await Group.find(buildGroupFilter(q)).select('name category members').sort({ name: 1 }).limit(20);
-    res.json({ ok: true, data: groups.map((g) => ({ _id: g._id, name: g.name, category: g.category, members: g.members.length })) });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: 'Search failed.' });
-  }
-};
+// (Group search now lives in searchController — /api/groups/search — so it can also
+//  serve the advanced multi-parameter search on /search. The list page still uses it.)
 
 // GET /groups/:id — group detail
 exports.show = async (req, res, next) => {

@@ -1,6 +1,6 @@
 # ForkFeed — Team Build Plan (2 people)
 ### Final Project · Web Application Development course
-**Theme:** a Foodies / Recipes social network · **Team size:** 2 · **Timeline:** 7 days (Tue Jun 23 → Mon Jun 29, 2026)
+**Theme:** a Foodies / Recipes social network · **Team size:** 2 · **Timeline:** ~7 working days (live status: see the README table)
 
 > Everything the team needs is in this repo. Each person opens Claude **in the repo folder** and tells it: *"Read `docs/PROJECT_PLAN_EN.md`, then do my role from `docs/TEAM_KICKOFF.md`."*
 
@@ -192,35 +192,35 @@ git push -u origin feature/posts-video
 
 ## 9. The 7-day schedule (2 people)
 
-Pacing: **Fri Jun 26 / Sat Jun 27 are light** (Shabbat) — wrap early; Sat = optional catch-up; heavy integration is Sunday. Target 3–5 commits/person/day; each opens or reviews ≥1 PR daily.
+> ⚠️ Day labels below are a **sequence**, not fixed calendar dates. Keep Shabbat lighter and put heavy integration on a work day. Live progress lives in the README status table. Target 3–5 commits/person/day; each opens or reviews ≥1 PR daily.
 
-**Day 1 — Tue Jun 23 · Setup & skeleton**
+**Day 1 — Setup & skeleton**
 - P1: scaffold pushed *(done)*; enable branch protection; add P2 as collaborator; User + Group models in place.
 - P2: clone, `npm install`, run locally; confirm Post + Comment models; **Facebook spike** — app + test Page + token + one test POST.
 - Both: 30-min sync on schemas (§5) + routes (§6).
 
-**Day 2 — Wed Jun 24 · Auth + base CRUD**
+**Day 2 — Auth + base CRUD**
 - P1: sessions + bcryptjs; register/login/logout + validation; `requireLogin`/`requireOwner`.
 - P2: Post create + list + view (text type); CSS skeleton + Bootstrap nav.
 
-**Day 3 — Thu Jun 25 · Core deepen**
+**Day 3 — Core deepen**
 - P1: profile view/edit/delete + user search + friends; **canvas avatar editor**; route-protection audit.
 - P2: post update/delete; **3 post types** (image/video via multer + `<video>`); like (Ajax).
 
-**Day 4 — Fri Jun 26 · Groups, feed, comments *(lighter)***
+**Day 4 — Groups, feed, comments *(lighter)***
 - P1: Group CRUD + join/leave + creator-only manage + member list.
 - P2: **feed** (own + friends + groups); comments (Ajax CRUD).
 
-**Day 5 — Sat Jun 27 · Search, stats, maps *(lightest/optional)***
+**Day 5 — Search, stats, maps *(lightest/optional)***
 - P1: **2 advanced searches** (≥3 params); **2 GroupBy aggregations** + **2 D3 graphs** on `/stats`; **Web Service** widget.
 - P2: **Google Maps** page + `/api/locations` CRUD (markers from DB).
 
-**Day 6 — Sun Jun 28 · Integrations & bug bash *(heavy)***
+**Day 6 — Integrations & bug bash *(heavy)***
 - P2: finish **Facebook** broadcast/receive; CSS3 pass (transition, multi-column, text-shadow); **seed** to realistic volume (≥10 users, ≥6 groups, ≥40 posts).
 - P1: validation/edge-cases on auth/users/groups/search; help seed; cross-review.
 - Both: wire everything; hammer bad input so the server never crashes (req 29).
 
-**Day 7 — Mon Jun 29 · Freeze, knowledge swap, submit**
+**Day 7 — Freeze, knowledge swap, submit**
 - Feature freeze; run fresh on **both** machines (req 11); confirm no secrets in history.
 - **Knowledge swap:** each walks the other through their half until either can answer about any file (req 1, 10).
 - Zip → Moodle + comment with Git link; verify repo viewable; **tag a release** = the demo version (req 9).

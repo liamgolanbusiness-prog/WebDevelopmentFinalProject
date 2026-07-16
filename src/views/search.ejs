@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>Advanced search</h1>
+    <p class="muted">Combine several filters — like searching a catalogue by screen size, resolution and brand.</p>
+  </section>
+
+  <section class="hero">
+    <h2>🍝 Recipes</h2>
+    <form id="postSearchForm" class="search-form">
+      <label>Keyword <input name="q" placeholder="title or instructions" /></label>
+      <label>Tag <input name="tag" placeholder="italian" /></label>
+      <label>Ingredient <input name="ingredient" placeholder="garlic" /></label>
+      <label>Max prep time (min) <input type="number" name="maxPrepTime" min="1" placeholder="30" /></label>
+      <label>Type
+        <select name="type">
+          <option value="">Any</option>
+          <option value="text">Text</option>
+          <option value="image">Image</option>
+          <option value="video">Video</option>
+        </select>
+      </label>
+      <label>Posted from <input type="date" name="from" /></label>
+      <label>Posted to <input type="date" name="to" /></label>
+      <button class="btn" type="submit">Search recipes</button>
+    </form>
+    <p class="muted" id="postCount" hidden></p>
+    <div id="postResults" class="post-grid"></div>
+  </section>
+
+  <section class="hero">
+    <h2>👥 Groups</h2>
+    <form id="groupSearchForm" class="search-form">
+      <label>Keyword <input name="q" placeholder="name or description" /></label>
+      <label>Category <input name="category" placeholder="Italian" /></label>
+      <label>Min members <input type="number" name="minMembers" min="1" placeholder="2" /></label>
+      <label>Created after <input type="date" name="createdAfter" /></label>
+      <button class="btn" type="submit">Search groups</button>
+    </form>
+    <p class="muted" id="groupCount" hidden></p>
+    <div id="groupSearchResults" class="group-grid"></div>
+  </section>
+</main>
+<script src="/js/search.js"></script>
+<%- include('partials/footer') %>
