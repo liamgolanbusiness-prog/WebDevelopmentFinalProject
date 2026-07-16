@@ -47,8 +47,8 @@ app.use('/api', require('./routes/apiUser.routes'));
 app.use('/groups', require('./routes/group.routes'));
 app.use('/search', require('./routes/search.routes'));
 app.use('/api', require('./routes/apiSearch.routes'));
-// Mount these as you build them (keep routes thin → controllers):
-// P1: app.use('/stats',  require('./routes/stats.routes'));
+app.use('/stats', require('./routes/stats.routes'));
+app.use('/api', require('./routes/apiStats.routes'));
 app.use('/posts', require('./routes/post.routes'));
 app.use('/api', require('./routes/api.routes'));
 app.use('/map', require('./routes/map.routes'));
