@@ -53,6 +53,8 @@ app.use('/posts', require('./routes/post.routes'));
 app.use('/api', require('./routes/api.routes'));
 app.use('/map', require('./routes/map.routes'));
 app.use('/api', require('./routes/apiLocation.routes'));
+app.use('/inspiration', require('./routes/inspiration.routes'));
+app.use('/api', require('./routes/apiIntegration.routes'));
 
 // ---- Errors (keep the server alive on bad input — req 29) ----
 app.use(notFound);

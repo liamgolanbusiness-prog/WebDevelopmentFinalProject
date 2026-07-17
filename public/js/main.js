@@ -11,15 +11,5 @@ async function api(url, options = {}) {
   return json.data;
 }
 window.api = api;
-
-// Demo: load recipe inspiration into the sidebar if present (P1 builds /api/inspiration).
-document.addEventListener('DOMContentLoaded', async () => {
-  const box = document.getElementById('inspiration');
-  if (!box) return;
-  try {
-    const data = await api('/api/inspiration');
-    box.textContent = data && data.title ? data.title : 'No inspiration yet.';
-  } catch {
-    box.textContent = 'Inspiration coming soon.';
-  }
-});
+// (The sidebar's inspiration placeholder is gone — the Web Service now has its own
+//  page at /inspiration, driven by public/js/inspiration.js.)
