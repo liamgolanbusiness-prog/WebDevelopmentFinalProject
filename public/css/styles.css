@@ -129,6 +129,16 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 .location-delete { background: none; border: none; color: #aaa; cursor: pointer; font-size: .95rem; }
 .location-delete:hover { color: #c0392b; }
 
+/* ---- Stats / D3 charts ---- */
+.chart { margin-top: 1rem; overflow-x: auto; }
+.chart-split { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; }
+.chart svg { max-width: 100%; }
+.chart text { font-family: inherit; fill: #555; }
+.chart .domain, .chart .tick line { stroke: #e3d5cc; }
+.chart-legend { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.chart-legend li { display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: #555; }
+.chart-legend .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
 /* ---- Recipe inspiration (Web Service) ---- */
 .inspiration-form { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
 .inspiration-form .search-input { margin: 0; flex: 1; min-width: 220px; }
