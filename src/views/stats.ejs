@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>Statistics</h1>
+    <p class="muted">Live figures straight from MongoDB aggregations — these redraw as the network grows.</p>
+  </section>
+
+  <section class="hero">
+    <h2>Posts per day</h2>
+    <p class="muted">Grouped by calendar day (<code>$group</code> on <code>createdAt</code>).</p>
+    <div id="chartPerDay" class="chart"></div>
+    <p class="muted" id="perDayEmpty" hidden>No posts yet — publish a recipe and this chart fills in.</p>
+  </section>
+
+  <section class="hero">
+    <h2>Posts by type</h2>
+    <p class="muted">Grouped by post type (<code>$group</code> on <code>type</code>).</p>
+    <div id="chartByType" class="chart chart-split"></div>
+    <p class="muted" id="byTypeEmpty" hidden>No posts yet.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="/js/stats.js"></script>
+<%- include('partials/footer') %>
