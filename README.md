@@ -13,8 +13,10 @@ Stack: **Node.js + Express + MongoDB (Mongoose) + EJS + vanilla JS/Ajax + Bootst
 | Feed (`GET /` = own + friends' + joined-group posts), likes, comments — all Ajax | P2 | ✅ merged |
 | Groups — create/join/leave/manage, creator-only edit/delete, search | P1 | ✅ merged |
 | Advanced search — recipes (tag/ingredient/prepTime/type/date) & groups (category/minMembers/date), ≥3 params each | P1 | ✅ merged |
-| GroupBy aggregations, D3 stats charts, Web Service (TheMealDB) | P1 | ⏳ not started |
-| Google Maps + location CRUD, Facebook Graph API broadcast/read, CSS3 polish, seed data | P2 | ⏳ not started |
+| GroupBy aggregations (posts-per-day, posts-by-type) + 2 D3 charts on `/stats` | P1 | ✅ merged |
+| Web Service — recipe inspiration from TheMealDB, own page + sidebar link | P1 | ✅ merged |
+| Google Maps + location CRUD | P2 | ✅ merged |
+| Facebook Graph API broadcast/read, CSS3 polish, seed data | P2 | ⏳ not started |
 
 ## 👥 Team — start here
 1. Read **[`docs/TEAM_KICKOFF.md`](docs/TEAM_KICKOFF.md)** — who builds what, how we use Git, and the exact prompt to paste into your Claude.
@@ -31,13 +33,15 @@ npm run dev               # http://localhost:3000
 ## 📁 Structure (MVC)
 ```
 src/
-  models/       User, Group, Post, Comment
-  controllers/  auth, post, comment, feed, user, group, search
-  routes/       auth, post, api (likes+comments), apiUser, apiSearch, user, profile, group, search, index (feed)
-  views/        auth/  posts/  users/  profile/  groups/  partials/  feed.ejs  home.ejs
+  models/       User, Group, Post, Comment, Location
+  controllers/  auth, post, comment, feed, user, group, search, stats, integration, map
+  routes/       auth, post, api (likes+comments), apiUser, apiSearch, apiStats, apiIntegration, apiLocation,
+                user, profile, group, search, stats, inspiration, map, index (feed)
+  views/        auth/  posts/  users/  profile/  groups/  partials/  feed.ejs  home.ejs  search.ejs  stats.ejs
+                inspiration.ejs  map.ejs
   middleware/   auth (requireLogin/requireOwner), upload (multer), validate, error
   config/       db.js
-public/        css/styles.css  js/{main,auth,posts,users,avatar,social}.js  uploads/
+public/        css/styles.css  js/{main,auth,posts,users,avatar,social,groups,search,map,stats,inspiration}.js  uploads/
 scripts/        seed.js
 docs/           TEAM_KICKOFF, PROJECT_PLAN
 ```
