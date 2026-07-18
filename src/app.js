@@ -28,7 +28,15 @@ const sessionConfig = {
   cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 * 7 }, // 1 week
 };
 if (process.env.MONGO_URI && !process.env.MONGO_URI.includes('USER:PASS')) {
-  sessionConfig.store = MongoStore.create({ mongoUrl: process.env.MONGO_URI });
+  try {
+    const store = MongoStore.create({ mongoUrl: process.env.MONGO_URI });
+    // connect-mongo surfaces connection trouble here; log it instead of letting it
+    // bubble up as an uncaught error and kill the process (req 29).
+    store.on('error', (err) => console.error('⚠️  Session store error:', err.message.split('\n')[0]));
+    sessionConfig.store = store;
+  } catch (err) {
+    console.error('⚠️  Could not create the Mongo session store, using in-memory sessions:', err.message);
+  }
 }
 app.use(session(sessionConfig));
 
@@ -37,6 +45,9 @@ app.use((req, res, next) => {
   res.locals.currentUser = req.session.user || null;
   next();
 });
+
+// If the DB is down, fail fast with a clear message rather than hanging (req 29).
+app.use(require('./middleware/dbGuard'));
 
 // ---- Routes ----
 app.use('/', require('./routes/index.routes'));
