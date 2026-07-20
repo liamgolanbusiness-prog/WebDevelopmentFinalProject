@@ -38,11 +38,33 @@ if (process.env.MONGO_URI && !process.env.MONGO_URI.includes('USER:PASS')) {
     console.error('⚠️  Could not create the Mongo session store, using in-memory sessions:', err.message);
   }
 }
-app.use(session(sessionConfig));
+// Safe default so a view never sees `currentUser` as undefined. If the session
+// store is unreachable the per-request middleware below can be skipped, and
+// partials/nav.ejs would otherwise throw a ReferenceError while rendering the
+// very error page we are trying to show.
+app.locals.currentUser = null;
+
+// If the session store is unreachable (Mongo down), express-session calls next(err)
+// and the request skips straight to the error handler. Swallow that instead and
+// carry on without a session, so dbGuard can return the clean 503 page.
+const sessionMiddleware = session(sessionConfig);
+app.use((req, res, next) => {
+  sessionMiddleware(req, res, (err) => {
+    if (err) {
+      console.error('⚠️  Session unavailable (continuing without one):', err.message.split('\n')[0]);
+      // Leave req.session falsy on purpose: express-session patches res.end and
+      // calls req.session.touch() for any truthy session, but short-circuits on
+      // `if (!req.session) return _end(...)`. A stub object would therefore hang
+      // the response. Readers must use `req.session && req.session.user`.
+      req.session = undefined;
+    }
+    next();
+  });
+});
 
 // Expose the logged-in user to every view as `currentUser`.
 app.use((req, res, next) => {
-  res.locals.currentUser = req.session.user || null;
+  res.locals.currentUser = (req.session && req.session.user) || null;
   next();
 });
 

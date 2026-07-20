@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { safeRender } = require('./error');
 
 // If MongoDB isn't connected, answer straight away with a clear message instead of
 // letting every query hang until it times out (req 29: no crashes, no confusing stalls).
@@ -13,5 +14,5 @@ module.exports = function dbGuard(req, res, next) {
   if (req.originalUrl.startsWith('/api')) {
     return res.status(503).json({ ok: false, error: message });
   }
-  return res.status(503).render('error', { title: 'Database unavailable', message });
+  return safeRender(res, 503, 'Database unavailable', message);
 };
