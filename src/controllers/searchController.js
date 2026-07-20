@@ -1,5 +1,8 @@
 const Post = require('../models/Post');
 const Group = require('../models/Group');
+const Comment = require('../models/Comment');
+const Location = require('../models/Location');
+const User = require('../models/User');
 
 // Escape user input before putting it in a RegExp (avoid regex injection).
 function escapeRegex(text) {
@@ -90,5 +93,83 @@ exports.groups = async (req, res) => {
     });
   } catch (e) {
     res.status(500).json({ ok: false, error: 'Group search failed.' });
+  }
+};
+
+// GET /api/comments/search — SEARCH for the Comment model (req 22)
+// Params: q (text), author (username), from, to
+exports.comments = async (req, res) => {
+  try {
+    const { q = '', author = '', from = '', to = '' } = req.query;
+    const filter = {};
+
+    if (String(q).trim()) filter.text = rx(q);
+
+    if (String(author).trim()) {
+      const users = await User.find({ username: rx(author) }).select('_id');
+      filter.author = { $in: users.map((u) => u._id) };
+    }
+
+    const createdAt = {};
+    if (isDate(from)) createdAt.$gte = new Date(from);
+    if (isDate(to)) {
+      const end = new Date(to);
+      end.setHours(23, 59, 59, 999);
+      createdAt.$lte = end;
+    }
+    if (Object.keys(createdAt).length) filter.createdAt = createdAt;
+
+    const comments = await Comment.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(30)
+      .populate('author', 'username displayName')
+      .populate('post', 'title');
+    res.json({
+      ok: true,
+      data: comments.map((c) => ({
+        _id: c._id,
+        text: c.text,
+        author: c.author ? c.author.displayName || c.author.username : 'unknown',
+        post: c.post ? { _id: c.post._id, title: c.post.title } : null,
+        createdAt: c.createdAt,
+      })),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: 'Comment search failed.' });
+  }
+};
+
+// GET /api/locations/search — SEARCH for the Location model (req 22)
+// Params: q (name/address), category, addedBy (username)
+exports.locations = async (req, res) => {
+  try {
+    const { q = '', category = '', addedBy = '' } = req.query;
+    const and = [];
+
+    if (String(q).trim()) and.push({ $or: [{ name: rx(q) }, { address: rx(q) }] });
+    if (String(category).trim()) and.push({ category: rx(category) });
+    if (String(addedBy).trim()) {
+      const users = await User.find({ username: rx(addedBy) }).select('_id');
+      and.push({ addedBy: { $in: users.map((u) => u._id) } });
+    }
+
+    const locations = await Location.find(and.length ? { $and: and } : {})
+      .sort({ createdAt: -1 })
+      .limit(30)
+      .populate('addedBy', 'username displayName');
+    res.json({
+      ok: true,
+      data: locations.map((l) => ({
+        _id: l._id,
+        name: l.name,
+        address: l.address,
+        category: l.category,
+        lat: l.lat,
+        lng: l.lng,
+        addedBy: l.addedBy ? l.addedBy.displayName || l.addedBy.username : 'unknown',
+      })),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: 'Location search failed.' });
   }
 };

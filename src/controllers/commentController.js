@@ -42,3 +42,26 @@ exports.remove = async (req, res) => {
     res.status(500).json({ ok: false, error: 'Could not delete comment.' });
   }
 };
+
+// PUT /api/comments/:id — only the comment's author may edit it (req 22: Update)
+exports.update = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ ok: false, error: 'Comment not found.' });
+    }
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ ok: false, error: errors.array().map((e) => e.msg).join(', ') });
+    }
+    const comment = await Comment.findById(req.params.id);
+    if (!comment) return res.status(404).json({ ok: false, error: 'Comment not found.' });
+    if (String(comment.author) !== String(req.session.user._id)) {
+      return res.status(403).json({ ok: false, error: 'You can only edit your own comments.' });
+    }
+    comment.text = req.body.text.trim();
+    await comment.save();
+    res.json({ ok: true, data: { _id: comment._id, text: comment.text } });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: 'Could not update comment.' });
+  }
+};

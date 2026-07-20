@@ -14,6 +14,12 @@ router.post(
   body('text').trim().notEmpty().withMessage('Comment cannot be empty.'),
   commentCtrl.create
 );
+router.put(
+  '/comments/:id',
+  requireLogin,
+  body('text').trim().notEmpty().withMessage('Comment cannot be empty.'),
+  commentCtrl.update
+);
 router.delete('/comments/:id', requireLogin, commentCtrl.remove);
 
 module.exports = router;

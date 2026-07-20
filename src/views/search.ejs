@@ -41,6 +41,31 @@
     <p class="muted" id="groupCount" hidden></p>
     <div id="groupSearchResults" class="group-grid"></div>
   </section>
+
+  <section class="hero">
+    <h2>💬 Comments</h2>
+    <form id="commentSearchForm" class="search-form">
+      <label>Text <input name="q" placeholder="contains…" /></label>
+      <label>Author <input name="author" placeholder="username" /></label>
+      <label>From <input type="date" name="from" /></label>
+      <label>To <input type="date" name="to" /></label>
+      <button class="btn" type="submit">Search comments</button>
+    </form>
+    <p class="muted" id="commentCount" hidden></p>
+    <ul id="commentSearchResults" class="comment-list"></ul>
+  </section>
+
+  <section class="hero">
+    <h2>📍 Food spots</h2>
+    <form id="locationSearchForm" class="search-form">
+      <label>Name / address <input name="q" placeholder="Rothschild…" /></label>
+      <label>Category <input name="category" placeholder="Pizza" /></label>
+      <label>Added by <input name="addedBy" placeholder="username" /></label>
+      <button class="btn" type="submit">Search spots</button>
+    </form>
+    <p class="muted" id="locationCount" hidden></p>
+    <ul id="locationSearchResults" class="location-list"></ul>
+  </section>
 </main>
 <script src="/js/search.js"></script>
 <%- include('partials/footer') %>
