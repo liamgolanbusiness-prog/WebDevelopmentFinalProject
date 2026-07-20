@@ -88,6 +88,8 @@ app.use('/map', require('./routes/map.routes'));
 app.use('/api', require('./routes/apiLocation.routes'));
 app.use('/inspiration', require('./routes/inspiration.routes'));
 app.use('/api', require('./routes/apiIntegration.routes'));
+app.use('/facebook', require('./routes/facebook.routes'));
+app.use('/api', require('./routes/apiFacebook.routes'));
 
 // ---- Errors (keep the server alive on bad input — req 29) ----
 app.use(notFound);

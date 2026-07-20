@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="hero">
+    <h1>Shared to Facebook</h1>
+    <p class="muted">
+      Every new recipe on ForkFeed is <strong>broadcast</strong> to our Facebook Page through the
+      Graph API, and the posts below are <strong>read back</strong> from that same Page — a real
+      two-way integration, not an embed.
+    </p>
+    <% if (!configured) { %>
+      <p class="form-error">Facebook isn't configured — set <code>FB_PAGE_ID</code> and <code>FB_PAGE_TOKEN</code> in <code>.env</code>.</p>
+    <% } %>
+  </section>
+
+  <section class="hero">
+    <h2>Recent Page posts</h2>
+    <p class="muted" id="fbStatus">Loading from the Graph API…</p>
+    <ul id="fbPosts" class="fb-list"></ul>
+  </section>
+</main>
+<script src="/js/facebook.js"></script>
+<%- include('partials/footer') %>

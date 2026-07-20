@@ -155,3 +155,8 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
   .meal-thumb { width: 100%; flex: none; height: 180px; }
   .meal-body { padding: 0 1rem 1rem; }
 }
+
+/* ---- Facebook broadcast/receive ---- */
+.fb-list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .8rem; }
+.fb-post { background: #fff7f2; border-left: 3px solid var(--brand); border-radius: 8px; padding: .8rem 1rem; }
+.fb-post p { margin: 0 0 .3rem; }
