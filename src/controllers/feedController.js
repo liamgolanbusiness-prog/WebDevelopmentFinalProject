@@ -6,6 +6,11 @@ const User = require('../models/User');
 exports.index = async (req, res, next) => {
   try {
     const me = await User.findById(req.session.user._id).select('friends groups');
+    // "/" branches on the session itself rather than going through requireLogin, so
+    // the stale-session check has to happen here too: the account can be gone if the
+    // profile was deleted or the database was re-seeded while this cookie was alive.
+    if (!me) return req.session.destroy(() => res.redirect('/login'));
+
     const authorIds = [me._id, ...me.friends];
     const groupIds = me.groups;
 
