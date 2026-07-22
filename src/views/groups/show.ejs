@@ -20,6 +20,15 @@
 
   <section class="hero">
     <h2>Members</h2>
+    <% if (isManager) { %>
+      <!-- req 26: the manager gets a search a regular member does not have -->
+      <div class="manager-tools" data-group-id="<%= group._id %>">
+        <p class="muted">🔑 Manager tools — search your members by name or bio, with their post counts.</p>
+        <input type="search" id="memberSearch" class="search-input" placeholder="Search members in this group…" autocomplete="off" />
+        <p class="muted" id="memberSearchStatus" hidden></p>
+        <ul id="memberSearchResults" class="member-list"></ul>
+      </div>
+    <% } %>
     <div class="user-grid">
       <% group.members.forEach(function (m) { %>
         <a class="user-card" href="/users/<%= m._id %>">
@@ -49,4 +58,5 @@
     <% } %>
   </section>
 </main>
+<script src="/js/groupManager.js"></script>
 <%- include('../partials/footer') %>

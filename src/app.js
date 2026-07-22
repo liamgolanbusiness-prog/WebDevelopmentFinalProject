@@ -80,6 +80,7 @@ app.use('/api', require('./routes/apiUser.routes'));
 app.use('/groups', require('./routes/group.routes'));
 app.use('/search', require('./routes/search.routes'));
 app.use('/api', require('./routes/apiSearch.routes'));
+app.use('/api', require('./routes/apiGroup.routes'));
 app.use('/stats', require('./routes/stats.routes'));
 app.use('/api', require('./routes/apiStats.routes'));
 app.use('/posts', require('./routes/post.routes'));
