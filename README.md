@@ -15,8 +15,12 @@ Stack: **Node.js + Express + MongoDB (Mongoose) + EJS + vanilla JS/Ajax + Bootst
 | Advanced search — recipes (tag/ingredient/prepTime/type/date) & groups (category/minMembers/date), ≥3 params each | P1 | ✅ merged |
 | GroupBy aggregations (posts-per-day, posts-by-type) + 2 D3 charts on `/stats` | P1 | ✅ merged |
 | Web Service — recipe inspiration from TheMealDB, own page + sidebar link | P1 | ✅ merged |
-| Google Maps + location CRUD | P2 | ✅ merged |
-| Facebook Graph API broadcast/read, CSS3 polish, seed data | P2 | ⏳ not started |
+| Google Maps + location CRUD (inline edit, owner-only) | P2 | ✅ merged |
+| Facebook Graph API — broadcast new recipes to a Page + read recent back | P2 | ✅ merged |
+| CSS3 pass — self-hosted `@font-face`, text-shadow, transition, multi-column, border-radius | P2 | ✅ merged |
+| Seed data — 14 users, 7 groups, 50 full recipes (ingredients + instructions), ~126 comments, 10 map spots | P2 | ✅ merged |
+
+> **Before a demo:** `npm run seed` to load the data, and set `GOOGLE_MAPS_KEY` in `.env` — without it `/map` falls back to the list view.
 
 ## 👥 Team — start here
 1. Read **[`docs/TEAM_KICKOFF.md`](docs/TEAM_KICKOFF.md)** — who builds what, how we use Git, and the exact prompt to paste into your Claude.
@@ -38,11 +42,13 @@ src/
   routes/       auth, post, api (likes+comments), apiUser, apiSearch, apiStats, apiIntegration, apiLocation,
                 user, profile, group, search, stats, inspiration, map, index (feed)
   views/        auth/  posts/  users/  profile/  groups/  partials/  feed.ejs  home.ejs  search.ejs  stats.ejs
-                inspiration.ejs  map.ejs
-  middleware/   auth (requireLogin/requireOwner), upload (multer), validate, error
+                inspiration.ejs  map.ejs  facebook.ejs
+  middleware/   auth (requireLogin/requireOwner), upload (multer), validate, error, dbGuard
+  services/     facebook.js (Graph API calls)
   config/       db.js
-public/        css/styles.css  js/{main,auth,posts,users,avatar,social,groups,search,map,stats,inspiration}.js  uploads/
-scripts/        seed.js
+public/        css/styles.css  fonts/nunito-latin-var.woff2  uploads/
+               js/{main,auth,posts,users,avatar,social,groups,groupManager,search,map,stats,inspiration,facebook}.js
+scripts/        seed.js  recipes.js (hand-written recipe library / offline seed fallback)
 docs/           TEAM_KICKOFF, PROJECT_PLAN
 ```
 
