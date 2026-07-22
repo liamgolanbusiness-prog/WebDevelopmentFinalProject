@@ -56,3 +56,31 @@ exports.remove = async (req, res) => {
     res.status(500).json({ ok: false, error: 'Could not remove location.' });
   }
 };
+
+// PUT /api/locations/:id — only whoever added the spot may edit it (req 22: Update)
+exports.update = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ ok: false, error: 'Location not found.' });
+    }
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ ok: false, error: errors.array().map((e) => e.msg).join(', ') });
+    }
+    const location = await Location.findById(req.params.id);
+    if (!location) return res.status(404).json({ ok: false, error: 'Location not found.' });
+    if (String(location.addedBy) !== String(req.session.user._id)) {
+      return res.status(403).json({ ok: false, error: 'You can only edit locations you added.' });
+    }
+    const { name, address, category, lat, lng } = req.body;
+    location.name = name.trim();
+    location.address = address.trim();
+    location.category = (category || '').trim() || 'General';
+    if (lat !== undefined && lat !== '') location.lat = Number(lat);
+    if (lng !== undefined && lng !== '') location.lng = Number(lng);
+    await location.save();
+    res.json({ ok: true, data: location });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: 'Could not update location.' });
+  }
+};

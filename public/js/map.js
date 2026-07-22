@@ -20,7 +20,7 @@
           <span class="group-cat">${escapeHtml(loc.category)}</span>
           <p class="muted">${escapeHtml(loc.address)}</p>
         </div>
-        ${loc.addedBy && loc.addedBy._id === myId ? `<button class="location-delete" data-id="${loc._id}" title="Remove">✕</button>` : ''}
+        ${loc.addedBy && loc.addedBy._id === myId ? `<span class="location-actions"><button class="location-edit" data-id="${loc._id}" data-name="${escapeHtml(loc.name)}" data-address="${escapeHtml(loc.address)}" data-category="${escapeHtml(loc.category)}" title="Edit">✎</button><button class="location-delete" data-id="${loc._id}" title="Remove">✕</button></span>` : ''}
       </li>`).join('') || '<p class="muted">No food spots yet — add the first one below.</p>';
   }
 
@@ -93,4 +93,34 @@
   if (!window.MAPS_KEY) {
     document.addEventListener('DOMContentLoaded', loadLocations);
   }
+})();
+
+// --- edit a food spot (req 22: Update for the Location model) ---
+(function () {
+  const list = document.getElementById('locationList');
+  const errorBox = document.getElementById('locationError');
+  if (!list) return;
+
+  list.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.location-edit');
+    if (!btn) return;
+
+    const name = prompt('Name:', btn.dataset.name);
+    if (name === null) return;
+    const address = prompt('Address:', btn.dataset.address);
+    if (address === null) return;
+    const category = prompt('Category:', btn.dataset.category);
+    if (category === null) return;
+
+    try {
+      await api('/api/locations/' + btn.dataset.id, {
+        method: 'PUT',
+        body: { name: name.trim(), address: address.trim(), category: (category || '').trim() },
+      });
+      window.location.reload(); // simplest way to refresh both the list and the markers
+    } catch (err) {
+      if (errorBox) { errorBox.hidden = false; errorBox.textContent = err.message; }
+      else alert(err.message);
+    }
+  });
 })();

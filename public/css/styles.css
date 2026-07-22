@@ -156,6 +156,16 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
   .meal-body { padding: 0 1rem 1rem; }
 }
 
+/* ---- Inline edit affordances (Comment / Location update) ---- */
+.comment-edit { background: none; border: none; color: #aaa; cursor: pointer; font-size: .9rem; }
+.comment-edit:hover { color: var(--brand); }
+.comment-edit-input { flex: 1; padding: .3rem .5rem; border: 1px solid var(--brand); border-radius: 6px; font: inherit; }
+.location-actions { display: inline-flex; gap: .3rem; }
+.location-edit { background: none; border: none; color: #aaa; cursor: pointer; font-size: .9rem; }
+.location-edit:hover { color: var(--brand); }
+.location-list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .6rem; }
+.location-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: #fff7f2; border-radius: 8px; padding: .6rem .9rem; }
+.location-item p { margin: .2rem 0 0; }
 /* ---- Facebook broadcast/receive ---- */
 .fb-list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .8rem; }
 .fb-post { background: #fff7f2; border-left: 3px solid var(--brand); border-radius: 8px; padding: .8rem 1rem; }

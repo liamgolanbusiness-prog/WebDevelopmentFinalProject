@@ -66,3 +66,54 @@
     });
   }
 })();
+
+// --- edit a comment inline (req 22: Update for the Comment model) ---
+(function () {
+  const list = document.getElementById('commentList');
+  if (!list) return;
+
+  list.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.comment-edit');
+    if (!btn) return;
+    const li = btn.closest('.comment');
+    const span = li.querySelector('.comment-text');
+    if (li.querySelector('input.comment-edit-input')) return; // already editing
+
+    const original = span.textContent;
+    const input = document.createElement('input');
+    input.className = 'comment-edit-input';
+    input.value = original;
+    span.replaceWith(input);
+    input.focus();
+
+    const finish = async (save) => {
+      const text = input.value.trim();
+      if (!save || !text || text === original) {
+        const restored = document.createElement('span');
+        restored.className = 'comment-text';
+        restored.textContent = original;
+        input.replaceWith(restored);
+        return;
+      }
+      try {
+        const updated = await api('/api/comments/' + btn.dataset.id, { method: 'PUT', body: { text } });
+        const restored = document.createElement('span');
+        restored.className = 'comment-text';
+        restored.textContent = updated.text;
+        input.replaceWith(restored);
+      } catch (err) {
+        alert(err.message);
+        const restored = document.createElement('span');
+        restored.className = 'comment-text';
+        restored.textContent = original;
+        input.replaceWith(restored);
+      }
+    };
+
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+      if (ev.key === 'Escape') finish(false);
+    });
+    input.addEventListener('blur', () => finish(true));
+  });
+})();

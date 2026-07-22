@@ -63,3 +63,53 @@
     });
   }
 })();
+
+// --- Comment search (req 22: Search for the Comment model) ---
+(function () {
+  function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function qs(form) {
+    const p = new URLSearchParams();
+    new FormData(form).forEach((v, k) => { if (String(v).trim()) p.append(k, String(v).trim()); });
+    return p.toString();
+  }
+
+  const cForm = document.getElementById('commentSearchForm');
+  if (cForm) {
+    const out = document.getElementById('commentSearchResults');
+    const count = document.getElementById('commentCount');
+    cForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const rows = await api('/api/comments/search?' + qs(cForm));
+        count.hidden = false;
+        count.textContent = rows.length ? `${rows.length} comment${rows.length === 1 ? '' : 's'} found` : 'No comments match those filters.';
+        out.innerHTML = rows.map((c) => `<li class="comment">
+          <span class="comment-author">${esc(c.author)}</span>
+          <span class="comment-text">${esc(c.text)}</span>
+          ${c.post ? `<a class="comment-link" href="/posts/${c.post._id}">on “${esc(c.post.title)}”</a>` : ''}
+        </li>`).join('');
+      } catch (err) { alert(err.message); }
+    });
+  }
+
+  const lForm = document.getElementById('locationSearchForm');
+  if (lForm) {
+    const out = document.getElementById('locationSearchResults');
+    const count = document.getElementById('locationCount');
+    lForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const rows = await api('/api/locations/search?' + qs(lForm));
+        count.hidden = false;
+        count.textContent = rows.length ? `${rows.length} spot${rows.length === 1 ? '' : 's'} found` : 'No food spots match those filters.';
+        out.innerHTML = rows.map((l) => `<li class="location-item">
+          <div>
+            <strong>${esc(l.name)}</strong> <span class="group-cat">${esc(l.category)}</span>
+            <p class="muted">${esc(l.address)} · added by ${esc(l.addedBy)}</p>
+          </div>
+          <a class="comment-link" href="/map">on map →</a>
+        </li>`).join('');
+      } catch (err) { alert(err.message); }
+    });
+  }
+})();

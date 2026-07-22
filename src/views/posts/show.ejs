@@ -59,6 +59,7 @@
           <span class="comment-author"><%= c.author.displayName || c.author.username %></span>
           <span class="comment-text"><%= c.text %></span>
           <% if (String(c.author._id) === myId) { %>
+            <button class="comment-edit" data-id="<%= c._id %>" title="Edit comment">✎</button>
             <button class="comment-delete" data-id="<%= c._id %>" title="Delete comment">✕</button>
           <% } %>
         </li>
