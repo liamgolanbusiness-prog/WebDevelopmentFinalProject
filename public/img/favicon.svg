@@ -1,0 +1,9 @@
+<!-- Favicon: the fork mark alone, on the brand colour. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="ForkFeed">
+  <rect width="40" height="40" rx="9" fill="#e8552b"/>
+  <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 9v9M20 9v9M27 9v9" />
+    <path d="M10.5 18h19a2.5 2.5 0 0 1 2.5 2.5v1a5.5 5.5 0 0 1-5.5 5.5H23" />
+    <path d="M20 27v6" />
+  </g>
+</svg>

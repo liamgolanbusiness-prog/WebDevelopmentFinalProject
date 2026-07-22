@@ -1,5 +1,10 @@
 // Seed script (req 28) — fills the DB to a realistic social-network volume:
 // 14 users, 7 groups, 50 posts, ~2-5 comments per post, and 10 map locations.
+//
+// Recipe names and photos come from TheMealDB — the same Web Service the app
+// consumes for req 33.ii — so every image is a real dish that matches its title.
+// If TheMealDB is unreachable we fall back to the static list below and skip the
+// photos, so seeding still works offline.
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -88,13 +93,47 @@ const CITY_SPOTS = [
   ['Anita Gelato', '90 Yehuda HaLevi St, Tel Aviv', 32.0623, 34.7735, 'Dessert'],
 ];
 
+const MEALDB = process.env.THEMEALDB_BASE || 'https://www.themealdb.com/api/json/v1/1';
+const MEAL_CATEGORIES = ['Seafood', 'Vegetarian', 'Beef', 'Chicken', 'Pasta', 'Breakfast', 'Dessert', 'Side'];
+
+// Pull real dishes (name + photo) from TheMealDB so the seeded feed shows actual food.
+async function fetchRealMeals() {
+  const meals = [];
+  const seen = new Set();
+  for (const category of MEAL_CATEGORIES) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(`${MEALDB}/filter.php?c=${encodeURIComponent(category)}`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const payload = await res.json();
+      for (const m of payload.meals || []) {
+        const name = String(m.strMeal || '').trim();
+        if (!name || seen.has(name) || !m.strMealThumb) continue;
+        seen.add(name);
+        meals.push({ name, thumb: m.strMealThumb, category });
+      }
+    } catch (e) {
+      // one bad category should not abort the whole seed
+    }
+  }
+  return meals;
+}
+
 (async () => {
   if (!process.env.MONGO_URI || process.env.MONGO_URI.includes('USER:PASS')) {
     console.error('Set a real MONGO_URI in .env first.');
     process.exit(1);
   }
   await mongoose.connect(process.env.MONGO_URI);
-  console.log('Connected. Clearing collections…');
+  console.log('Connected. Fetching real dishes from TheMealDB…');
+  const realMeals = await fetchRealMeals();
+  console.log(realMeals.length
+    ? `✅ ${realMeals.length} real dishes with photos fetched`
+    : '⚠️  TheMealDB unreachable — falling back to the static titles, posts will have no photos');
+
+  console.log('Clearing collections…');
   await Promise.all([
     User.deleteMany({}),
     Group.deleteMany({}),
@@ -142,10 +181,14 @@ const CITY_SPOTS = [
   for (let i = 0; i < 50; i += 1) {
     const author = pick(users);
     const inGroup = Math.random() < 0.6 ? pick(groups.filter((g) => g.members.some((id) => String(id) === String(author._id)))) : null;
+    // Prefer a real dish (name + matching photo) from TheMealDB.
+    const meal = realMeals.length ? realMeals[i % realMeals.length] : null;
     const roll = Math.random();
-    const type = roll < 0.55 ? 'text' : roll < 0.85 ? 'image' : 'video';
+    // Only promote a post to "image" when we actually have a photo for it.
+    let type = roll < 0.5 ? 'text' : roll < 0.9 ? 'image' : 'video';
+    if (type === 'image' && !meal) type = 'text';
     const mediaUrl = type === 'image'
-      ? `https://picsum.photos/seed/forkfeed${i}/640/480`
+      ? meal.thumb
       : type === 'video'
         ? 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
         : '';
@@ -153,7 +196,7 @@ const CITY_SPOTS = [
       author: author._id,
       group: inGroup ? inGroup._id : undefined,
       type,
-      title: TITLES[i % TITLES.length],
+      title: meal ? meal.name : TITLES[i % TITLES.length],
       body: 'A family favorite, adjusted over the years. Simple ingredients, big flavor — great for a weeknight or when you want to impress with minimal effort.',
       ingredients: pickSome(INGREDIENTS, 3, 7),
       tags: pickSome(TAGS, 2, 4),
