@@ -1,4 +1,8 @@
-// Food-spot map: plots markers from the DB and lets any logged-in user add/remove pins (req 33.iii).
+// Food-spot map: plots markers from the DB and lets any logged-in user add,
+// edit and remove pins (req 33.iii + req 22 Update on the Location model).
+//
+// Editing happens inline in the list — the row turns into a small form — so the
+// three fields are visible at once and nothing reloads the page.
 (function () {
   const form = document.getElementById('locationForm');
   const list = document.getElementById('locationList');
@@ -6,25 +10,69 @@
   if (!form || !list) return;
 
   let map = null;
-  const markers = {}; // locationId -> google.maps.Marker
+  let locations = [];   // last payload from /api/locations
+  let editingId = null; // which row is currently in edit mode
+  const markers = {};   // locationId -> google.maps.Marker
 
   function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  function renderList(locations, myId) {
-    list.innerHTML = locations.map((loc) => `
+  function showError(message) {
+    errorBox.hidden = false;
+    errorBox.textContent = message;
+  }
+
+  const PENCIL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14.5 5.5l4 4"/></svg>';
+  const TRASH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14"/><path d="M10 7V5h4v2"/><path d="M7 7l1 12h8l1-12"/></svg>';
+
+  function displayRow(loc, mine) {
+    return `
       <li class="location-item" data-id="${loc._id}">
-        <div>
+        <div class="location-info">
           <strong>${escapeHtml(loc.name)}</strong>
           <span class="group-cat">${escapeHtml(loc.category)}</span>
           <p class="muted">${escapeHtml(loc.address)}</p>
         </div>
-        ${loc.addedBy && loc.addedBy._id === myId ? `<span class="location-actions"><button class="location-edit" data-id="${loc._id}" data-name="${escapeHtml(loc.name)}" data-address="${escapeHtml(loc.address)}" data-category="${escapeHtml(loc.category)}" title="Edit">✎</button><button class="location-delete" data-id="${loc._id}" title="Remove">✕</button></span>` : ''}
-      </li>`).join('') || '<p class="muted">No food spots yet — add the first one below.</p>';
+        ${mine ? `
+        <div class="location-actions">
+          <button type="button" class="icon-btn location-edit" data-id="${loc._id}" title="Edit this spot" aria-label="Edit ${escapeHtml(loc.name)}">${PENCIL_ICON}</button>
+          <button type="button" class="icon-btn icon-btn-danger location-delete" data-id="${loc._id}" title="Remove this spot" aria-label="Remove ${escapeHtml(loc.name)}">${TRASH_ICON}</button>
+        </div>` : ''}
+      </li>`;
   }
 
-  function plotMarkers(locations) {
+  function editRow(loc) {
+    return `
+      <li class="location-item location-item-editing" data-id="${loc._id}">
+        <form class="location-edit-form" data-id="${loc._id}">
+          <label>Name <input name="name" value="${escapeHtml(loc.name)}" required /></label>
+          <label>Address <input name="address" value="${escapeHtml(loc.address)}" required /></label>
+          <label>Category <input name="category" value="${escapeHtml(loc.category)}" /></label>
+          <div class="location-edit-actions">
+            <button class="btn btn-sm" type="submit">Save</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-cancel>Cancel</button>
+          </div>
+        </form>
+      </li>`;
+  }
+
+  function render() {
+    if (!locations.length) {
+      list.innerHTML = '<p class="muted">No food spots yet — add the first one below.</p>';
+      return;
+    }
+    const myId = form.dataset.myId;
+    list.innerHTML = locations.map((loc) => {
+      const mine = loc.addedBy && loc.addedBy._id === myId;
+      return mine && loc._id === editingId ? editRow(loc) : displayRow(loc, mine);
+    }).join('');
+
+    const firstInput = list.querySelector('.location-edit-form input');
+    if (firstInput) firstInput.focus();
+  }
+
+  function plotMarkers() {
     if (!map) return;
     Object.values(markers).forEach((m) => m.setMap(null));
     locations.forEach((loc) => {
@@ -41,12 +89,11 @@
 
   async function loadLocations() {
     try {
-      const locations = await api('/api/locations');
-      renderList(locations, form.dataset.myId);
-      plotMarkers(locations);
+      locations = await api('/api/locations');
+      render();
+      plotMarkers();
     } catch (e) {
-      errorBox.hidden = false;
-      errorBox.textContent = 'Could not load food spots.';
+      showError('Could not load food spots.');
     }
   }
 
@@ -59,19 +106,76 @@
       form.reset();
       loadLocations();
     } catch (err) {
-      errorBox.hidden = false;
-      errorBox.textContent = err.message;
+      showError(err.message);
     }
   });
 
+  // One delegated listener for every button in the list.
   list.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.location-delete');
-    if (!btn) return;
+    const editBtn = e.target.closest('.location-edit');
+    if (editBtn) {
+      errorBox.hidden = true;
+      editingId = editBtn.dataset.id;
+      render();
+      return;
+    }
+
+    if (e.target.closest('[data-cancel]')) {
+      editingId = null;
+      render();
+      return;
+    }
+
+    const deleteBtn = e.target.closest('.location-delete');
+    if (deleteBtn) {
+      const loc = locations.find((l) => l._id === deleteBtn.dataset.id);
+      if (!window.confirm(`Remove "${loc ? loc.name : 'this spot'}" from the map?`)) return;
+      errorBox.hidden = true;
+      try {
+        await api('/api/locations/' + deleteBtn.dataset.id, { method: 'DELETE' });
+        if (editingId === deleteBtn.dataset.id) editingId = null;
+        loadLocations();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+  });
+
+  // Saving an inline edit — update in place, no page reload.
+  list.addEventListener('submit', async (e) => {
+    const editForm = e.target.closest('.location-edit-form');
+    if (!editForm) return;
+    e.preventDefault();
+    errorBox.hidden = true;
+
+    const data = Object.fromEntries(new FormData(editForm).entries());
+    const saveBtn = editForm.querySelector('button[type="submit"]');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+
     try {
-      await api('/api/locations/' + btn.dataset.id, { method: 'DELETE' });
-      loadLocations();
+      await api('/api/locations/' + editForm.dataset.id, {
+        method: 'PUT',
+        body: {
+          name: String(data.name || '').trim(),
+          address: String(data.address || '').trim(),
+          category: String(data.category || '').trim(),
+        },
+      });
+      editingId = null;
+      loadLocations(); // refreshes the list and the markers together
     } catch (err) {
-      alert(err.message);
+      showError(err.message);
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save';
+    }
+  });
+
+  // Escape backs out of an edit without saving.
+  list.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && editingId) {
+      editingId = null;
+      render();
     }
   });
 
@@ -93,34 +197,4 @@
   if (!window.MAPS_KEY) {
     document.addEventListener('DOMContentLoaded', loadLocations);
   }
-})();
-
-// --- edit a food spot (req 22: Update for the Location model) ---
-(function () {
-  const list = document.getElementById('locationList');
-  const errorBox = document.getElementById('locationError');
-  if (!list) return;
-
-  list.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.location-edit');
-    if (!btn) return;
-
-    const name = prompt('Name:', btn.dataset.name);
-    if (name === null) return;
-    const address = prompt('Address:', btn.dataset.address);
-    if (address === null) return;
-    const category = prompt('Category:', btn.dataset.category);
-    if (category === null) return;
-
-    try {
-      await api('/api/locations/' + btn.dataset.id, {
-        method: 'PUT',
-        body: { name: name.trim(), address: address.trim(), category: (category || '').trim() },
-      });
-      window.location.reload(); // simplest way to refresh both the list and the markers
-    } catch (err) {
-      if (errorBox) { errorBox.hidden = false; errorBox.textContent = err.message; }
-      else alert(err.message);
-    }
-  });
 })();
