@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const { validationResult } = require('express-validator');
 const Post = require('../models/Post');
 const Comment = require('../models/Comment');
+const facebook = require('../services/facebook');
 
 // "chocolate, cake, dessert" -> ["chocolate", "cake", "dessert"]
 function splitList(value) {
@@ -68,6 +69,10 @@ exports.create = async (req, res, next) => {
       mediaUrl,
       prepTime: Number(req.body.prepTime) || 0,
     });
+    // BROADCAST to our Facebook Page (req 33.iv). Fire-and-forget: a Facebook
+    // outage must never stop a recipe from being saved here (req 29).
+    facebook.publishRecipeInBackground(post, req.session.user.displayName || req.session.user.username);
+
     res.redirect(`/posts/${post._id}`);
   } catch (e) {
     next(e);
