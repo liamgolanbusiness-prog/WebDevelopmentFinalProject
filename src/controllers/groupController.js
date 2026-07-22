@@ -152,3 +152,53 @@ exports.leave = async (req, res, next) => {
     next(e);
   }
 };
+
+// GET /api/groups/:id/members/search — MANAGER-ONLY extended search (req 26).
+// A regular member only sees the plain member list on the group page. The group's
+// creator additionally gets to search inside their group across fields a normal
+// member cannot query — username, display name and bio — and sees each member's
+// contribution count (how many posts they published to this group).
+exports.managerMemberSearch = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ ok: false, error: 'Group not found.' });
+    }
+    const group = await Group.findById(req.params.id).select('creator members');
+    if (!group) return res.status(404).json({ ok: false, error: 'Group not found.' });
+
+    // The extended capability is the manager's alone.
+    if (String(group.creator) !== String(req.session.user._id)) {
+      return res.status(403).json({ ok: false, error: 'Only the group manager can search members.' });
+    }
+
+    const q = String(req.query.q || '').trim();
+    const filter = { _id: { $in: group.members } };
+    if (q) {
+      const rx = new RegExp(escapeRegex(q), 'i');
+      filter.$or = [{ username: rx }, { displayName: rx }, { bio: rx }];
+    }
+
+    const members = await User.find(filter).select('username displayName avatarUrl bio').sort({ username: 1 });
+
+    // Contribution count per member, inside this group only ($group aggregation).
+    const counts = await Post.aggregate([
+      { $match: { group: group._id, author: { $in: members.map((m) => m._id) } } },
+      { $group: { _id: '$author', posts: { $sum: 1 } } },
+    ]);
+    const byAuthor = Object.fromEntries(counts.map((c) => [String(c._id), c.posts]));
+
+    res.json({
+      ok: true,
+      data: members.map((m) => ({
+        _id: m._id,
+        username: m.username,
+        displayName: m.displayName || m.username,
+        bio: m.bio || '',
+        avatarUrl: m.avatarUrl || '',
+        postsInGroup: byAuthor[String(m._id)] || 0,
+      })),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: 'Member search failed.' });
+  }
+};
