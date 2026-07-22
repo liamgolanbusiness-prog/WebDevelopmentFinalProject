@@ -1,10 +1,17 @@
 /* ForkFeed — hand-written styles (req 16: no ready templates).
    Required CSS3 features are seeded here; extend per plan §6.4 / req 32. */
 
-/* req 32: @font-face */
+/* req 32: @font-face — a real self-hosted webfont (Nunito, SIL Open Font
+   License 1.1), served from public/fonts. It's a variable font, so the one
+   file covers every weight from 400 to 700. The local() sources stay as a
+   fallback for the rare case the file can't be fetched. */
 @font-face {
   font-family: 'Forkly';
-  src: local('Segoe UI'), local('Helvetica Neue'), local('Arial');
+  src: url('/fonts/nunito-latin-var.woff2') format('woff2-variations'),
+       url('/fonts/nunito-latin-var.woff2') format('woff2'),
+       local('Segoe UI'), local('Helvetica Neue'), local('Arial');
+  font-weight: 400 700;
+  font-display: swap;
 }
 
 :root {
@@ -125,9 +132,38 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 /* ---- Map / food spots ---- */
 .map-canvas { width: 100%; height: 420px; border-radius: 12px; margin: 1rem 0; background: #f3e7df; }
 .location-list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-direction: column; gap: .6rem; }
-.location-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 10px; padding: .7rem 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-.location-delete { background: none; border: none; color: #aaa; cursor: pointer; font-size: .95rem; }
-.location-delete:hover { color: #c0392b; }
+.location-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  background: #fff7f2; border-radius: 8px; padding: .6rem .9rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.location-item p { margin: .2rem 0 0; }
+.location-info { min-width: 0; }
+.location-actions { display: inline-flex; gap: .25rem; flex: none; }
+
+/* Small round icon buttons — the actions only need to be legible on hover,
+   but they must always be big enough to actually hit. */
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0;
+  background: none; border: none; border-radius: 50%;
+  color: #b0a49e; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn:hover { background: #ffe8dd; color: var(--brand-dark); }
+.icon-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.icon-btn-danger:hover { background: #fbe3df; color: #c0392b; }
+
+/* A row being edited swaps its content for this form. */
+.location-item-editing { background: #fff; box-shadow: 0 2px 10px rgba(232,85,43,.18); }
+.location-edit-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; width: 100%; }
+.location-edit-form label { display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; color: #555; flex: 1 1 140px; }
+.location-edit-form input { padding: .45rem .6rem; border: 1px solid #d8c9c0; border-radius: 8px; font: inherit; width: 100%; }
+.location-edit-form input:focus { outline: 2px solid var(--brand); border-color: transparent; }
+.location-edit-actions { display: flex; gap: .4rem; flex: none; }
+.btn-sm { margin-top: 0; padding: .45rem 1rem; font-size: .85rem; border: none; cursor: pointer; }
+.btn-sm:disabled { opacity: .6; cursor: default; transform: none; }
 
 /* ---- Stats / D3 charts ---- */
 .chart { margin-top: 1rem; overflow-x: auto; }
@@ -160,12 +196,8 @@ body { margin: 0; font-family: 'Forkly', system-ui, sans-serif; color: var(--ink
 .comment-edit { background: none; border: none; color: #aaa; cursor: pointer; font-size: .9rem; }
 .comment-edit:hover { color: var(--brand); }
 .comment-edit-input { flex: 1; padding: .3rem .5rem; border: 1px solid var(--brand); border-radius: 6px; font: inherit; }
-.location-actions { display: inline-flex; gap: .3rem; }
-.location-edit { background: none; border: none; color: #aaa; cursor: pointer; font-size: .9rem; }
-.location-edit:hover { color: var(--brand); }
-.location-list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .6rem; }
-.location-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: #fff7f2; border-radius: 8px; padding: .6rem .9rem; }
-.location-item p { margin: .2rem 0 0; }
+/* (Food-spot rows and their edit form live in the Map / food spots block above.) */
+
 /* ---- Facebook broadcast/receive ---- */
 .fb-list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .8rem; }
 .fb-post { background: #fff7f2; border-left: 3px solid var(--brand); border-radius: 8px; padding: .8rem 1rem; }
